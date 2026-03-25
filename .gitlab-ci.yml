@@ -1,0 +1,213 @@
+workflow:
+  name: CI
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+image:
+  name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/maven:3.9.14-eclipse-temurin-25-alpine
+
+stages:
+  - build
+  - grading
+  - deploy
+
+build:
+  stage: build
+  artifacts:
+    when: always
+    paths:
+      - target
+      - maven.log
+  script:
+    - mvn -V --color always -fae -ntp clean verify -Ppit -Pci | tee maven.log
+    - if [ "${PIPESTATUS[0]}" != "0" ]; then exit 1; fi;
+
+deploy:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - mvn package -Pskip
+    - mvn jib:build -Djib.to.image=$CI_REGISTRY_IMAGE:latest -Djib.to.auth.username=$CI_REGISTRY_USER -Djib.to.auth.password=$CI_REGISTRY_PASSWORD
+    - mvn jib:build -Djib.to.image=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA -Djib.to.auth.username=$CI_REGISTRY_USER -Djib.to.auth.password=$CI_REGISTRY_PASSWORD
+
+autograding:
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/uhafner/autograding-gitlab-action:v5.3.0
+  stage: grading
+  when: always
+  script:
+    - java -cp @/app/jib-classpath-file edu.hm.hafner.grading.gitlab.GitLabAutoGradingRunner
+  variables:
+    DISPLAY_NAME: "Quality Monitor"
+    MAX_WARNING_COMMENTS: 10
+    MAX_COVERAGE_COMMENTS: 10
+    SKIP_COMMIT_COMMENTS: true
+    SKIP_DETAILS: true
+    SHOW_HEADERS: true
+    CONFIG: |
+      {
+        "tests": {
+          "name": "Tests",
+          "tools": [
+            {
+              "id": "junit",
+              "name": "Unit Tests",
+              "pattern": "**/target/surefire-reports/TEST*dashboard.{util,web,persistence,usecase}*.xml"
+            },
+            {
+              "id": "junit",
+              "icon": "rocket",
+              "name": "Integration Tests",
+              "pattern": "**/target/failsafe-reports/TEST*.xml"
+            },
+            {
+              "id": "junit",
+              "icon": "no_entry",
+              "name": "Architecture Tests",
+              "pattern": "**/target/surefire-reports/TEST*archunit*.xml"
+            }
+          ]
+        },
+        "analysis": [
+          {
+            "name": "Style",
+            "id": "style",
+            "tools": [
+              {
+                "id": "checkstyle",
+                "pattern": "**/target/checkstyle-*/checkstyle-result.xml"
+              },
+              {
+                "id": "pmd",
+                "pattern": "**/target/pmd-*/pmd.xml"
+              }
+            ]
+          },
+          {
+            "name": "Bugs",
+            "id": "bugs",
+            "icon": "bug",
+            "tools": [
+              {
+                "id": "spotbugs",
+                "sourcePath": "src/main/java",
+                "pattern": "**/target/spotbugsXml.xml"
+              },
+              {
+                "id": "error-prone",
+                "pattern": "**/maven.log"
+              }
+            ]
+          }
+        ],
+        "coverage": [
+          {
+            "name": "Coverage for New Code",
+            "tools": [
+              {
+                "id": "jacoco",
+                "metric": "line",
+                "scope": "new",
+                "sourcePath": "src/main/java",
+                "pattern": "**/target/site/jacoco/jacoco.xml"
+              },
+              {
+                "id": "jacoco",
+                "metric": "branch",
+                "scope": "new",
+                "sourcePath": "src/main/java",
+                "pattern": "**/target/site/jacoco/jacoco.xml"
+              },
+              {
+                "id": "pit",
+                "scope": "new",
+                "metric": "mutation",
+                "sourcePath": "src/main/java",
+                "pattern": "**/target/pit-reports/mutations.xml"
+              },
+              {
+                "id": "pit",
+                "metric": "test-strength",
+                "scope": "new",
+                "sourcePath": "src/main/java",
+                "pattern": "**/target/pit-reports/mutations.xml"
+              }
+            ]
+          },
+          {
+            "name": "Coverage for Whole Project",
+            "tools": [
+              {
+                "id": "jacoco",
+                "metric": "line",
+                "sourcePath": "src/main/java",
+                "pattern": "**/target/site/jacoco/jacoco.xml"
+              },
+              {
+                "id": "jacoco",
+                "metric": "branch",
+                "sourcePath": "src/main/java",
+                "pattern": "**/target/site/jacoco/jacoco.xml"
+              },
+              {
+                "id": "pit",
+                "metric": "mutation",
+                "sourcePath": "src/main/java",
+                "pattern": "**/target/pit-reports/mutations.xml"
+              },
+              {
+                "id": "pit",
+                "metric": "test-strength",
+                "sourcePath": "src/main/java",
+                "pattern": "**/target/pit-reports/mutations.xml"
+              }
+            ]
+          }
+        ]
+      }
+    QUALITY_GATES: |
+      {
+        "qualityGates": [
+          {
+            "metric": "test-success-rate",
+            "name": "Overall Tests Success Rate",
+            "threshold": 100.0,
+            "criticality": "FAILURE"
+          },
+          {
+            "metric": "line",
+            "name": "Line Coverage in New Code",
+            "scope": "new",
+            "threshold": 100.0,
+            "criticality": "UNSTABLE"
+          },
+          {
+            "metric": "branch",
+            "name": "Branch Coverage in New Code",
+            "scope": "new",
+            "threshold": 100.0,
+            "criticality": "UNSTABLE"
+          },
+          {
+            "metric": "mutation",
+            "name": "Mutation Coverage in New Code",
+            "scope": "new",
+            "threshold": 100.0,
+            "criticality": "UNSTABLE"
+          },
+          {
+            "metric": "bugs",
+            "name": "Potential Bugs in Whole Project",
+            "threshold": 0.0,
+            "criticality": "FAILURE"
+          },
+          {
+            "metric": "style",
+            "name": "Style Violation in Whole Project",
+            "threshold": 0.0,
+            "criticality": "FAILURE"
+          }
+        ]
+      }

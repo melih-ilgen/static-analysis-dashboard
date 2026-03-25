@@ -1,0 +1,31 @@
+@startuml
+
+skinparam FontName Arial Black
+skinparam classFontName Arial
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 20
+skinparam classFontSize 24
+skinparam componentStyle uml2
+skinparam ArrowColor black
+hide stereotype
+
+package " edu.hm.hafner.dashboard " as container  {
+
+package web as "Web Schnittstelle" {
+}
+
+package usecase as "Anwendungsfälle" {
+
+}
+
+package persistence as "Datenhaltung" {
+}
+
+web ..> usecase : <<imports>>
+usecase ..> persistence : <<imports>>
+
+}
+
+
+
+@enduml

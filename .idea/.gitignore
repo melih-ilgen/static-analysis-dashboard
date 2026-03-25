@@ -1,0 +1,15 @@
+*.xml
+
+!.name
+!checkstyle-idea.xml
+!PMDPlugin.xml
+!codeStyles/codeStyleConfig.xml
+!codeStyles/Project.xml
+!inspectionProfiles/Project_Default.xml
+!runConfigurations/*.xml
+
+libraries
+scopes
+dataSources
+# GitHub Copilot persisted chat sessions
+/copilot/chatSessions

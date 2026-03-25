@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'details')}">
+<body>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2.2.2/css/dataTables.bootstrap5.min.css"
+      integrity="sha256-/VtKqBq+Z2K63F0dMGSz/lDiQzMkUksrj7OoaxNpjqE=" crossorigin="anonymous">
+
+<div class="container p-lg-3 mx-auto mb-5">
+
+    <div class="row py-2">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center">
+                    <span class="card-header-title">
+                        Issue Reports
+                    </span>
+                    <span class="icon-border">
+                        <i class="bi-table bi icon-right"></i>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover graph-cursor-pointer" id="reports">
+                        <thead>
+                        <tr>
+                            <th>Tool</th>
+                            <th>Tool Name</th>
+                            <th>Reference</th>
+                            <th>Total Size</th>
+                            <th>Errors</th>
+                            <th>High Priority</th>
+                            <th>Normal Priority</th>
+                            <th>Low Priority</th>
+                        </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/reports.js"></script>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/datatables.net@2.2.2/js/dataTables.min.js"
+        integrity="sha256-5t5x/H/XhsvuiBF9FeAz3dgtvoNtKPgw2lzLG+F0BLs="
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2.2.2/js/dataTables.bootstrap5.min.js"
+        integrity="sha256-U3zt3BGRnSBU8GxdNWp9CGmrMKBUthlz2ia7LERbiNc="
+        crossorigin="anonymous"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'details')}">
+<body>
+
+<div class="panel panel-default">
+    <div class="panel-body">
+        <div class="container">
+
+            <div class="row py-3">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex align-items-center">
+                            <span class="card-header-title"
+                                  th:text="'Details for Static Analysis Run #' + ${tool} + '-' + ${reference}">
+                            </span>
+                            <span class="icon-border">
+                                <i class="bi-bar-chart-line-fill bi icon-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="categories-chart" class="graph-cursor-pointer overview-chart h-100"></div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"
+                    integrity="sha256-v0oiNSTkC3fDBL7GfhIiz1UfFIgM9Cxp3ARlWOEcB7E="
+                    crossorigin="anonymous"></script>
+
+            <!-- JS file details.js will read the hidden parameters -->
+            <!--/*@thymesVar id="tool" type="java.lang.String"*/-->
+            <!--/*@thymesVar id="toolName" type="java.lang.String"*/-->
+            <!--/*@thymesVar id="reference" type="java.lang.String"*/-->
+            <div hidden id="tool" th:text="${tool}"></div>
+            <div hidden id="toolName" th:text="${toolName}"></div>
+            <div hidden id="reference" th:text="${reference}"></div>
+
+            <script src="/js/details.js"></script>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

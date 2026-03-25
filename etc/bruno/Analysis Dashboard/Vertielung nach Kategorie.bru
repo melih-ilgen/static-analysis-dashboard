@@ -1,0 +1,17 @@
+meta {
+  name: Verteilung nach Kategorie
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:8080/ajax/categories?tool=pmd&reference=Initial-Test-Report
+  body: none
+  auth: inherit
+}
+
+params:query {
+  tool: pmd
+  reference: Initial-Test-Report
+  :
+}

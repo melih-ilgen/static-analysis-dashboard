@@ -1,0 +1,45 @@
+digraph "analysis-dashboard" {
+  node [shape="box",style="rounded",fontname="Helvetica",fontsize="14"]
+  edge [fontsize="10",fontname="Helvetica"]
+
+  // Node Definitions:
+  "org.apache.logging.log4j:log4j-to-slf4j:jar"[label=<log4j-to-slf4j<font point-size="10"><br/>2.25.3</font>>]
+  "org.apache.logging.log4j:log4j-api:jar"[label=<log4j-api<font point-size="10"><br/>2.25.3</font>>]
+  "edu.hm.hafner:analysis-dashboard:war"[label=<analysis-dashboard<font point-size="10"><br/>2026-SNAPSHOT</font>>]
+  "org.apache.tomcat.embed:tomcat-embed-core:jar"[label=<tomcat-embed-core<font point-size="10"><br/>11.0.18</font>>]
+  "org.apache.tomcat.embed:tomcat-embed-el:jar"[label=<tomcat-embed-el<font point-size="10"><br/>11.0.18</font>>]
+  "org.apache.tomcat.embed:tomcat-embed-websocket:jar"[label=<tomcat-embed-websocket<font point-size="10"><br/>11.0.18</font>>]
+  "edu.hm.hafner:analysis-model:jar"[label=<analysis-model<font point-size="10"><br/>14.0.0</font>>]
+  "org.apache.commons:commons-digester3:jar"[label=<commons-digester3<font point-size="10"><br/>3.2</font>>]
+  "org.apache.commons:commons-text:jar"[label=<commons-text<font point-size="10"><br/>1.15.0</font>>]
+  "com.github.spotbugs:spotbugs:jar"[label=<spotbugs<font point-size="10"><br/>4.9.8</font>>]
+  "org.apache.bcel:bcel:jar"[label=<bcel<font point-size="10"><br/>6.11.0</font>>]
+  "one.util:streamex:jar"[label=<streamex<font point-size="10"><br/>0.8.4</font>>]
+  "edu.hm.hafner:codingstyle:jar"[label=<codingstyle<font point-size="10"><br/>6.6.0</font>>]
+  "com.github.spotbugs:spotbugs-annotations:jar"[label=<spotbugs-annotations<font point-size="10"><br/>4.9.8</font>>]
+  "com.google.errorprone:error_prone_annotations:jar"[label=<error_prone_annotations<font point-size="10"><br/>2.48.0</font>>]
+  "org.apache.commons:commons-lang3:jar"[label=<commons-lang3<font point-size="10"><br/>3.20.0</font>>]
+  "commons-io:commons-io:jar"[label=<commons-io<font point-size="10"><br/>2.21.0</font>>]
+
+  // Edge Definitions:
+  "org.apache.logging.log4j:log4j-to-slf4j:jar" -> "org.apache.logging.log4j:log4j-api:jar"[style="dotted"]
+  "edu.hm.hafner:analysis-dashboard:war" -> "org.apache.logging.log4j:log4j-to-slf4j:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "org.apache.tomcat.embed:tomcat-embed-core:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "org.apache.tomcat.embed:tomcat-embed-el:jar"
+  "org.apache.tomcat.embed:tomcat-embed-websocket:jar" -> "org.apache.tomcat.embed:tomcat-embed-core:jar"[style="dotted"]
+  "edu.hm.hafner:analysis-dashboard:war" -> "org.apache.tomcat.embed:tomcat-embed-websocket:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "org.apache.tomcat.embed:tomcat-embed-core:jar"[style="dotted"]
+  "edu.hm.hafner:analysis-model:jar" -> "org.apache.commons:commons-digester3:jar"
+  "edu.hm.hafner:analysis-model:jar" -> "org.apache.commons:commons-text:jar"
+  "edu.hm.hafner:analysis-model:jar" -> "com.github.spotbugs:spotbugs:jar"
+  "edu.hm.hafner:analysis-model:jar" -> "org.apache.bcel:bcel:jar"
+  "edu.hm.hafner:analysis-model:jar" -> "one.util:streamex:jar"[style="dotted"]
+  "edu.hm.hafner:analysis-model:jar" -> "org.apache.logging.log4j:log4j-api:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "edu.hm.hafner:analysis-model:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "edu.hm.hafner:codingstyle:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "com.github.spotbugs:spotbugs-annotations:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "com.google.errorprone:error_prone_annotations:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "one.util:streamex:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "org.apache.commons:commons-lang3:jar"
+  "edu.hm.hafner:analysis-dashboard:war" -> "commons-io:commons-io:jar"
+}

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'index')}">
+
+<body>
+
+    <div class="position-relative overflow-hidden m-md-3 text-center bg-body-jenkins">
+        <div class="col-md-6 p-lg-3 mx-auto my-5">
+            <img src="/images/logo.png" alt="logo">
+            <h2 class="display-3 fw-bold">Static Analysis Dashboard</h2>
+            <h4 class="fw-normal text-muted mb-3">This dashboard visualizes the results of various static code analysis tools. It understands the result
+                files of more than one hundred different static code analysis tools.</h4>
+            <div class="d-flex gap-3 justify-content-center lead fw-normal">
+                <div class="d-grid gap-2 d-md-block">
+                    <a href="/upload" class="btn btn-outline-primary" role="button"><span class="bi-cloud-upload"></span>&nbsp;Upload Report</a>
+                    <a href="/reports" class="btn btn-outline-secondary" role="button"><span class="bi-table"></span>&nbsp;View Reports</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

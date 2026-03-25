@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="AnalysisDashboard" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" value="development" />
+    <envs>
+      <env name="PORT" value="8080" />
+    </envs>
+    <module name="analysis-dashboard" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="edu.hm.hafner.dashboard.AnalysisDashboard" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

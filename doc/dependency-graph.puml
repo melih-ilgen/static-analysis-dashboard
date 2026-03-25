@@ -1,0 +1,46 @@
+@startuml
+skinparam defaultTextAlignment center
+skinparam component {
+  BackgroundColor<<optional>> beige
+  BackgroundColor<<test>> lightGreen
+  BackgroundColor<<runtime>> lightBlue
+  BackgroundColor<<provided>> lightGray
+}
+component "log4j-to-slf4j\n\n2.25.3" as org_apache_logging_log4j_log4j_to_slf4j_jar
+component "log4j-api\n\n2.25.3" as org_apache_logging_log4j_log4j_api_jar
+component "analysis-dashboard\n\n2026-SNAPSHOT" as edu_hm_hafner_analysis_dashboard_war
+component "tomcat-embed-core\n\n11.0.18" as org_apache_tomcat_embed_tomcat_embed_core_jar
+component "tomcat-embed-el\n\n11.0.18" as org_apache_tomcat_embed_tomcat_embed_el_jar
+component "tomcat-embed-websocket\n\n11.0.18" as org_apache_tomcat_embed_tomcat_embed_websocket_jar
+component "analysis-model\n\n14.0.0" as edu_hm_hafner_analysis_model_jar
+component "commons-digester3\n\n3.2" as org_apache_commons_commons_digester3_jar
+component "commons-text\n\n1.15.0" as org_apache_commons_commons_text_jar
+component "spotbugs\n\n4.9.8" as com_github_spotbugs_spotbugs_jar
+component "bcel\n\n6.11.0" as org_apache_bcel_bcel_jar
+component "streamex\n\n0.8.4" as one_util_streamex_jar
+component "codingstyle\n\n6.6.0" as edu_hm_hafner_codingstyle_jar
+component "spotbugs-annotations\n\n4.9.8" as com_github_spotbugs_spotbugs_annotations_jar
+component "error_prone_annotations\n\n2.48.0" as com_google_errorprone_error_prone_annotations_jar
+component "commons-lang3\n\n3.20.0" as org_apache_commons_commons_lang3_jar
+component "commons-io\n\n2.21.0" as commons_io_commons_io_jar
+org_apache_logging_log4j_log4j_to_slf4j_jar .[#ABABAB].> org_apache_logging_log4j_log4j_api_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> org_apache_logging_log4j_log4j_to_slf4j_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> org_apache_tomcat_embed_tomcat_embed_core_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> org_apache_tomcat_embed_tomcat_embed_el_jar
+org_apache_tomcat_embed_tomcat_embed_websocket_jar .[#ABABAB].> org_apache_tomcat_embed_tomcat_embed_core_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> org_apache_tomcat_embed_tomcat_embed_websocket_jar
+edu_hm_hafner_analysis_dashboard_war .[#ABABAB].> org_apache_tomcat_embed_tomcat_embed_core_jar
+edu_hm_hafner_analysis_model_jar -[#000000]-> org_apache_commons_commons_digester3_jar
+edu_hm_hafner_analysis_model_jar -[#000000]-> org_apache_commons_commons_text_jar
+edu_hm_hafner_analysis_model_jar -[#000000]-> com_github_spotbugs_spotbugs_jar
+edu_hm_hafner_analysis_model_jar -[#000000]-> org_apache_bcel_bcel_jar
+edu_hm_hafner_analysis_model_jar .[#ABABAB].> one_util_streamex_jar
+edu_hm_hafner_analysis_model_jar -[#000000]-> org_apache_logging_log4j_log4j_api_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> edu_hm_hafner_analysis_model_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> edu_hm_hafner_codingstyle_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> com_github_spotbugs_spotbugs_annotations_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> com_google_errorprone_error_prone_annotations_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> one_util_streamex_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> org_apache_commons_commons_lang3_jar
+edu_hm_hafner_analysis_dashboard_war -[#000000]-> commons_io_commons_io_jar
+@enduml
