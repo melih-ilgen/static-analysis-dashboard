@@ -54,7 +54,7 @@ autograding:
             {
               "id": "junit",
               "name": "Unit Tests",
-              "pattern": "**/target/surefire-reports/TEST*dashboard.{util,web,persistence,usecase}*.xml"
+              "pattern": "**/target/surefire-reports/TEST*.xml"
             },
             {
               "id": "junit",
@@ -66,7 +66,7 @@ autograding:
               "id": "junit",
               "icon": "no_entry",
               "name": "Architecture Tests",
-              "pattern": "**/target/surefire-reports/TEST*archunit*.xml"
+              "pattern": "**/target/archunit-reports/TEST*.xml"
             }
           ]
         },
@@ -77,11 +77,16 @@ autograding:
             "tools": [
               {
                 "id": "checkstyle",
-                "pattern": "**/target/checkstyle-*/checkstyle-result.xml"
+                "pattern": "**/target/**checkstyle-result.xml"
               },
               {
                 "id": "pmd",
                 "pattern": "**/target/pmd-*/pmd.xml"
+              },
+              {
+                "id": "java",
+                "icon": "coffee",
+                "pattern": "**/maven.log"
               }
             ]
           },
