@@ -100,4 +100,16 @@ public class AnalysisDashboardController {
         model.addAttribute("tools", allTools);
         return "upload";
     }
+
+    /**
+     * Shows Pictures of the Teammembers and a short description.
+     *
+     * @return the URL for the Team Page
+     */
+    @GetMapping(value = "/team", produces = MediaType.TEXT_HTML_VALUE)
+    // ! is following needed or usefull
+    @SuppressMutation(justification = "too trivial to justify a test")
+    String createTeamView() {
+        return "team";
+    }
 }

@@ -75,4 +75,12 @@ class AnalysisDashboardControllerITest {
                 .andExpect(model().attributeExists("tools"))
                 .andExpect(model().attribute("tools", service.findAllTools()));
     }
+
+    @Test
+    void shouldVerifyTeamPage() throws Exception {
+        mockMvc.perform(get("/team"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("text/html;charset=UTF-8"))
+                .andExpect(view().name("team"));
+    }
 }
