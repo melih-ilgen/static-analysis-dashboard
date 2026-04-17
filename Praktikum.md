@@ -10,11 +10,16 @@ author: Elias Franke
 
 ---
 
-1. [Organisatorisches](#organisatorisches)
-2. [Vorgaben](#vorgaben)
-    1. [Branches](#branches)
-    2. [Tests](#tests)
-    3. [erste Aufgabe](#erste-aufgabe)
+<!-- TOC -->
+* [Organisatorisches](#organisatorisches)
+* [Vorgaben](#vorgaben)
+  * [Branches](#branches)
+  * [Tests](#tests)
+  * [erste Aufgabe](#erste-aufgabe)
+    * [für freiwillige Abgabe](#für-freiwillige-abgabe)
+<!-- TOC -->
+
+---
 
 
 # Organisatorisches
@@ -65,3 +70,27 @@ Checkstyle und Spotbugs verwenden und auf 100%
 Hello World
 3 Mergerequests
 jeder ein Bild oder Icon
+
+src/main/java/edu/hm/hafner/dashboard/web/AnalysisDashboardController.java
+/team als get hinzugefügt um die Anfrage an den Richtigen Punkt weiterzuleiten.
+SurpressMutation eingefügt da eine einfache Weiterleitung zu überprüfen nicht im Verhältnis zum Aufwand steht.
+
+Frontend
+src/main/resources/templates/team.html erstellt
+added a HTML file with name team.html
+Einbauen der Teammitglieder
+# TODO für alle: die Komponenten der html klasse verstehen und einfügen
+genaue anweisungen siehe team.html
+
+bilder
+src/main/resources/static/images/
+hier fügt ihr eure Bilder ein
+
+für navigationsmenu
+src/main/resources/templates/fragments/layout.html erweitern
+in header ergänzt damit das team auch angezeigt wird
+## Test aufgabe 2.1
+in AnalysisDashboardControllerITest test schreiben für die coverage der neuen Seiten
+
+### für freiwillige Abgabe
+design der Seite überarbeiten

@@ -13,8 +13,8 @@
       <list>
         <ConfigurationLocation id="bundled-sun-checks" type="BUNDLED" scope="All" description="Sun Checks">(bundled)</ConfigurationLocation>
         <ConfigurationLocation id="bundled-google-checks" type="BUNDLED" scope="All" description="Google Checks">(bundled)</ConfigurationLocation>
-        <ConfigurationLocation id="ulli-hafner-production-rules" type="PROJECT_RELATIVE" scope="Production" description="Ulli's CheckStyle production rules ">$PROJECT_DIR$/etc/checkstyle-java-configuration.xml</ConfigurationLocation>
-        <ConfigurationLocation id="ulli-hafner-testing-rules" type="PROJECT_RELATIVE" scope="Tests" description="Ulli's CheckStyle testing rules">$PROJECT_DIR$/etc/checkstyle-tests-configuration.xml</ConfigurationLocation>
+        <ConfigurationLocation id="ulli-hafner-production-rules" type="PROJECT_RELATIVE" scope="Production" description="Ulli's CheckStyle production rules ">C:\Users\elias\IdeaProjects\modularbeit-seng2-group40\etc\checkstyle-java-configuration.xml</ConfigurationLocation>
+        <ConfigurationLocation id="ulli-hafner-testing-rules" type="PROJECT_RELATIVE" scope="Tests" description="Ulli's CheckStyle testing rules">C:\Users\elias\IdeaProjects\modularbeit-seng2-group40\etc\checkstyle-tests-configuration.xml</ConfigurationLocation>
       </list>
     </option>
   </component>
