@@ -41,10 +41,8 @@ class AnalysisDashboardITest {
                         .file("file", getFileContent())
                         .param("tool", "pmd")
                         .param("reference", "pmd.xml"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("details"))
-                .andExpect(model().attribute("tool", "pmd"))
-                .andExpect(model().attribute("reference", "pmd.xml"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/details?tool=pmd&reference=pmd.xml"));
 
         assertThat(service.selectAllReports()).hasSize(1);
         assertThat(service.selectAllReports().stream().findAny().get().getName())
