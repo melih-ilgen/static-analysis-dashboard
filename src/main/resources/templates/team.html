@@ -2,43 +2,52 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body}, 'team')}">
 <body>
 
-<div class="container py-3">
-
-    <div class="row mb-4">
-        <h1>The Development Squad</h1>
-        <p>A collaborative team of developers passionate about clean code and efficient software design.
-            Our goal is to transform complex requirements into robust technical solutions through continuous integration
-            and peer review.</p>
+<div class="container team-container">
+    <div class="row mb-5 text-center">
+        <div class="col-12">
+            <h1 class="display-4 fw-bold text-white mb-3">The Development Squad</h1>
+            <p class="text-secondary mx-auto" style="max-width: 700px;">
+                A collaborative team of developers passionate about clean code and efficient software design.
+            </p>
+        </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <img th:src="@{/images/Elias_Wolfgang_Franke.jpeg}" class="card-img-top" alt="Bild Elias Franke">
-                <div class="card-body">
-                    <h5 class="card-title">Elias Franke</h5>
-                    <p class="card-text">Information Systems student that is interested in Informatics and Websites.</p>
+    <div class="row g-4">
+        <div class="col-lg-4 col-md-6 d-flex">
+            <div class="team-card">
+                <div class="img-wrapper">
+                    <img th:src="@{/images/Elias_Wolfgang_Franke.jpeg}" alt="Elias Franke">
                 </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <img th:src="@{/images/Melih_Ilgen.jpg}" class="card-img-top" alt="Bild Melih Ilgen">
-                <div class="card-body">
-                    <h5 class="card-title">Melih Ilgen</h5>
-                    <p class="card-text">Machine Learning enthusiast and Business Information System student.
-                        Passionate about building intelligent, data-driven applications with clean and scalable
-                        code.</p>
+                <div class="team-body">
+                    <div class="accent-line"></div>
+                    <h3 class="member-name">Elias Franke</h3>
+                    <p class="member-text">Information Systems student that is interested in Informatics and Websites.</p>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <img th:src="@{/images/MeinPortrait.jpg}" class="card-img-top" alt="Bild Ammar El Sadig">
-                <div class="card-body">
-                    <h5 class="card-title">Ammar El Sadig</h5>
-                    <p class="card-text">Business Information Systems student specializing in Data Science, with 1.5 years of experience in data-driven financial and requirements analysis.</p>
+        <div class="col-lg-4 col-md-6 d-flex">
+            <div class="team-card">
+                <div class="img-wrapper">
+                    <img th:src="@{/images/MeinPortrait.jpg}" alt="Ammar El Sadig">
+                </div>
+                <div class="team-body">
+                    <div class="accent-line"></div>
+                    <h3 class="member-name">Ammar El Sadig</h3>
+                    <p class="member-text">Business Information Systems student specializing in Data Science, with 1.5 years of experience in data-driven financial and requirements analysis.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 d-flex">
+            <div class="team-card">
+                <div class="img-wrapper">
+                    <img th:src="@{/images/Melih_Ilgen.jpg}" alt="Melih Ilgen">
+                </div>
+                <div class="team-body">
+                    <div class="accent-line"></div>
+                    <h3 class="member-name">Melih Ilgen</h3>
+                    <p class="member-text">Machine Learning enthusiast and Business Information System student. Passionate about building intelligent, data-driven applications with clean and scalable code.</p>
                 </div>
             </div>
         </div>
