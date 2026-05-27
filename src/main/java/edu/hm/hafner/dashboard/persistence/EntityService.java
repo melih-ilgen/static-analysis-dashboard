@@ -2,6 +2,7 @@ package edu.hm.hafner.dashboard.persistence;
 
 import edu.hm.hafner.analysis.Issue;
 import edu.hm.hafner.analysis.Report;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -95,4 +96,15 @@ public interface EntityService {
      * Deletes all issues from the database.
      */
     void deleteAllIssues();
+
+    /**
+     * Selects issues from the database filtered by a specific property.
+     *
+     * @param toolId the tool ID
+     * @param originFileName the origin file name
+     * @param property the property to filter by
+     * @param value the value to filter for
+     * @return a list of mapped domain issues
+     */
+    List<Issue> selectIssuesByProperty(String toolId, String originFileName, String property, String value);
 }

@@ -10,6 +10,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,12 @@ import org.springframework.stereotype.Service;
 @Service
 @Transactional
 class DefaultEntityService implements EntityService {
+    private static final String PROPERTY_ALL = "all";
+    private static final String PROPERTY_CATEGORY = "category";
+    private static final String PROPERTY_SEVERITY = "severity";
+    private static final String PROPERTY_TYPE = "type";
+    private static final String PROPERTY_FILE = "file";
+
     private final IssueRepository issueRepository;
     private final ReportRepository reportRepository;
     private final Mapper mapper;
@@ -115,5 +122,27 @@ class DefaultEntityService implements EntityService {
     @Override
     public void deleteAllIssues() {
         issueRepository.deleteAll();
+    }
+
+    @Override
+    public List<Issue> selectIssuesByProperty(
+            final String toolId, final String originFileName, final String property, final String value) {
+        List<IssueEntity> entities;
+
+        if (PROPERTY_ALL.equals(property) || (toolId.isEmpty() && originFileName.isEmpty())) {
+            entities = issueRepository.findAll();
+        } else if (PROPERTY_CATEGORY.equals(property)) {
+            entities = issueRepository.findAllByOriginAndReferenceAndCategory(toolId, originFileName, value);
+        } else if (PROPERTY_SEVERITY.equals(property)) {
+            entities = issueRepository.findAllByOriginAndReferenceAndSeverity(toolId, originFileName, value);
+        } else if (PROPERTY_TYPE.equals(property)) {
+            entities = issueRepository.findAllByOriginAndReferenceAndType(toolId, originFileName, value);
+        } else if (PROPERTY_FILE.equals(property)) {
+            entities = issueRepository.findAllByOriginAndReferenceAndFileName(toolId, originFileName, value);
+        } else {
+            entities = issueRepository.findAllByOriginAndReference(toolId, originFileName);
+        }
+
+        return entities.stream().map(mapper::map).toList();
     }
 }

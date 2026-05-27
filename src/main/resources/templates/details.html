@@ -7,21 +7,83 @@
         <div class="container">
 
             <div class="row py-3">
-                <div class="card">
-                    <div class="card-header">
-                        <div class="d-flex align-items-center">
-                            <span class="card-header-title"
-                                  th:text="'Details for Static Analysis Run #' + ${tool} + '-' + ${reference}">
-                            </span>
-                            <span class="icon-border">
-                                <i class="bi-bar-chart-line-fill bi icon-right"></i>
-                            </span>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <div class="d-flex align-items-center">
+                                <span class="card-header-title"
+                                      th:text="'Categories for Run #' + ${tool} + '-' + ${reference}">
+                                </span>
+                                <span class="icon-border">
+                                    <i class="bi-bar-chart-line-fill bi icon-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="categories-chart" class="graph-cursor-pointer overview-chart h-100"></div>
                         </div>
                     </div>
-                    <div class="card-body">
-                        <div id="categories-chart" class="graph-cursor-pointer overview-chart h-100"></div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <div class="d-flex align-items-center">
+                                <span class="card-header-title"
+                                      th:text="'Severity for Run #' + ${tool} + '-' + ${reference}">
+                                </span>
+                                <span class="icon-border">
+                                    <i class="bi-bar-chart-line-fill bi icon-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="severity-chart" class="graph-cursor-pointer overview-chart h-100"></div>
+                        </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="row py-3">
+
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <div class="d-flex align-items-center">
+                                <span class="card-header-title"
+                                      th:text="'Type for Run #' + ${tool} + '-' + ${reference}">
+                                </span>
+                                <span class="icon-border">
+                                    <i class="bi-bar-chart-line-fill bi icon-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="type-chart" class="graph-cursor-pointer overview-chart h-100"></div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <div class="d-flex align-items-center">
+                                <span class="card-header-title"
+                                      th:text="'Files for Run #' + ${tool} + '-' + ${reference}">
+                                </span>
+                                <span class="icon-border">
+                                    <i class="bi-file-earmark-code bi icon-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="fileName-chart" class="graph-cursor-pointer overview-chart h-100"></div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"

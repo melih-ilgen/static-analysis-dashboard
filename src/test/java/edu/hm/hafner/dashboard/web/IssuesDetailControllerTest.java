@@ -115,6 +115,93 @@ class IssuesDetailControllerTest {
     }
 
     @Test
+    void shouldReturnJsonOfSeverityDistribution() {
+        var issuesService = mock(IssuesService.class);
+        when(issuesService.createDistributionBySeverity(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(EMPTY_DISTRIBUTION);
+
+        var controller = createController(issuesService);
+
+        ResponseEntity<?> empty = controller.getSeverities(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(empty.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(empty.getBody()).inPath(LABELS_JSON_PATH).isArray().isEmpty();
+        assertThatJson(empty.getBody())
+                .inPath(FIRST_DATASET_JSON_PATH)
+                .isArray()
+                .isEmpty();
+
+        when(issuesService.createDistributionBySeverity(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(SINGLETON_DISTRIBUTION);
+
+        ResponseEntity<?> severities = controller.getSeverities(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+        assertThat(severities.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(severities.getBody()).inPath(LABELS_JSON_PATH).isArray().containsExactly(LABEL);
+        assertThatJson(severities.getBody())
+                .inPath(FIRST_DATASET_JSON_PATH)
+                .isArray()
+                .containsExactly(1);
+    }
+
+    @Test
+    void shouldReturnJsonOfFileNameDistribution() {
+        var issuesService = mock(IssuesService.class);
+        when(issuesService.createDistributionByFileName(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(EMPTY_DISTRIBUTION);
+
+        var controller = createController(issuesService);
+
+        ResponseEntity<?> empty = controller.getFileNames(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(empty.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(empty.getBody()).inPath(LABELS_JSON_PATH).isArray().isEmpty();
+        assertThatJson(empty.getBody())
+                .inPath(FIRST_DATASET_JSON_PATH)
+                .isArray()
+                .isEmpty();
+
+        when(issuesService.createDistributionByFileName(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(SINGLETON_DISTRIBUTION);
+
+        ResponseEntity<?> fileNames = controller.getFileNames(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+        assertThat(fileNames.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(fileNames.getBody()).inPath(LABELS_JSON_PATH).isArray().containsExactly(LABEL);
+        assertThatJson(fileNames.getBody())
+                .inPath(FIRST_DATASET_JSON_PATH)
+                .isArray()
+                .containsExactly(1);
+    }
+
+    @Test
+    void shouldReturnJsonOfTypesDistribution() {
+        var issuesService = mock(IssuesService.class);
+        when(issuesService.createDistributionByType(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(EMPTY_DISTRIBUTION);
+
+        var controller = createController(issuesService);
+
+        ResponseEntity<?> empty = controller.getTypes(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(empty.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(empty.getBody()).inPath(LABELS_JSON_PATH).isArray().isEmpty();
+        assertThatJson(empty.getBody())
+                .inPath(FIRST_DATASET_JSON_PATH)
+                .isArray()
+                .isEmpty();
+
+        when(issuesService.createDistributionByType(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(SINGLETON_DISTRIBUTION);
+
+        ResponseEntity<?> types = controller.getTypes(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+        assertThat(types.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(types.getBody()).inPath(LABELS_JSON_PATH).isArray().containsExactly(LABEL);
+        assertThatJson(types.getBody())
+                .inPath(FIRST_DATASET_JSON_PATH)
+                .isArray()
+                .containsExactly(1);
+    }
+
+    @Test
     void shouldReturnSampleReport() {
         var table = new ReportTable();
         table.add(new Report());
@@ -208,6 +295,78 @@ class IssuesDetailControllerTest {
                 .inPath("$.data[1]")
                 .isArray()
                 .containsExactly(asJson("2", "fullReport", "path2", "3", "0", "1", "1", "1"));
+    }
+
+    @Test
+    void shouldReturnIssuesView() {
+        var issuesService = mock(IssuesService.class);
+        var controller = createController(issuesService);
+        var model = new org.springframework.ui.ConcurrentModel();
+
+        var viewName = controller.getIssues("tool-id", "ref-id", "category", "Design", model);
+
+        assertThat(viewName).isEqualTo("issues");
+        assertThat(model.getAttribute("tool")).isEqualTo("tool-id");
+        assertThat(model.getAttribute("reference")).isEqualTo("ref-id");
+        assertThat(model.getAttribute("property")).isEqualTo("category");
+        assertThat(model.getAttribute("filterName")).isEqualTo("Category");
+        assertThat(model.getAttribute("filterValue")).isEqualTo("Design");
+    }
+
+    @Test
+    void shouldReturnIssuesViewWithEmptyProperty() {
+        var issuesService = mock(IssuesService.class);
+        var controller = createController(issuesService);
+        var model = new org.springframework.ui.ConcurrentModel();
+
+        var viewName = controller.getIssues("tool-id", "ref-id", "", "All", model);
+
+        assertThat(viewName).isEqualTo("issues");
+        assertThat(model.getAttribute("filterName")).isEqualTo("Unknown");
+    }
+
+    @Test
+    void shouldReturnAllIssuesView() {
+        var issuesService = mock(IssuesService.class);
+        var controller = createController(issuesService);
+        var model = new org.springframework.ui.ConcurrentModel();
+
+        var viewName = controller.getAllIssues(model);
+
+        assertThat(viewName).isEqualTo("all-issues");
+        assertThat(model.getAttribute("tool")).isEqualTo("");
+        assertThat(model.getAttribute("reference")).isEqualTo("");
+        assertThat(model.getAttribute("filterName")).isEqualTo("Database");
+        assertThat(model.getAttribute("filterValue")).isEqualTo("All Issues");
+    }
+
+    @Test
+    void shouldReturnAjaxIssuesData() {
+        var issuesService = mock(IssuesService.class);
+        var controller = createController(issuesService);
+
+        var mockTable = mock(edu.hm.hafner.dashboard.usecase.IssuesTable.class);
+        when(issuesService.createIssuesTable("tool", "ref", "category", "Design"))
+                .thenReturn(mockTable);
+
+        var response = controller.getIssuesData("tool", "ref", "category", "Design");
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isEqualTo(mockTable);
+    }
+
+    @Test
+    void shouldReturnAjaxAllIssuesData() {
+        var issuesService = mock(IssuesService.class);
+        var controller = createController(issuesService);
+
+        var mockTable = mock(edu.hm.hafner.dashboard.usecase.IssuesTable.class);
+        when(issuesService.createIssuesTable("", "", "all", "")).thenReturn(mockTable);
+
+        var response = controller.getAllIssuesData();
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isEqualTo(mockTable);
     }
 
     private Object[] asJson(final String... value) {

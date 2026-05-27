@@ -27,6 +27,42 @@ public interface IssuesService {
     BarChartModel createDistributionByCategory(String toolId, String originFileName);
 
     /**
+     * Returns the number of issues per severity (Kritikalität).
+     *
+     * @param toolId
+     * the origin of the issues instance to show the details for
+     * @param originFileName
+     * the reference of the issues instance to show the details for
+     *
+     * @return number of issues per severity
+     */
+    BarChartModel createDistributionBySeverity(String toolId, String originFileName);
+
+    /**
+     * Returns the number of issues per file name.
+     *
+     * @param toolId
+     * the origin of the issues instance to show the details for
+     * @param originFileName
+     * the reference of the issues instance to show the details for
+     *
+     * @return number of issues per file
+     */
+    BarChartModel createDistributionByFileName(String toolId, String originFileName);
+
+    /**
+     * Returns the number of issues per type.
+     *
+     * @param toolId
+     * the origin of the issues instance to show the details for
+     * @param originFileName
+     * the reference of the issues instance to show the details for
+     *
+     * @return number of issues per type
+     */
+    BarChartModel createDistributionByType(String toolId, String originFileName);
+
+    /**
      * Returns the available static analysis tools.
      *
      * @return all tools
@@ -65,4 +101,20 @@ public interface IssuesService {
      *         the report to save in the database
      */
     void save(Report report);
+
+    /**
+     * Creates a new {@link IssuesTable} that contains the issues of a report filtered by a specific property and value.
+     * The filtering is performed directly in the database.
+     *
+     * @param toolId
+     * the ID of the static analysis tool
+     * @param originFileName
+     * the reference of the report
+     * @param property
+     * the property to filter by (e.g., category, severity, type)
+     * @param value
+     * the value of the property
+     * @return the prepared table model
+     */
+    IssuesTable createIssuesTable(String toolId, String originFileName, String property, String value);
 }

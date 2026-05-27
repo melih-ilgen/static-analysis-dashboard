@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
@@ -45,11 +46,35 @@ class AnalysisDashboardITest {
                 .andExpect(redirectedUrl("/details?tool=pmd&reference=pmd.xml"));
 
         assertThat(service.selectAllReports()).hasSize(1);
-        assertThat(service.selectAllReports().stream().findAny().get().getName())
-                .isEqualTo("PMD");
+        assertThat(service.selectAllReports())
+                .extracting(edu.hm.hafner.analysis.Report::getName)
+                .containsExactly("PMD");
         assertThat(service.selectAllIssues()).hasSize(109);
         assertThat(service.selectAllIssues().stream().filter(issue -> "Code Style".equals(issue.getCategory())))
                 .hasSize(53);
+    }
+
+    @Test
+    void shouldVerifyAjaxFilteringWithUploadedData() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.multipart("/upload")
+                        .file("file", getFileContent())
+                        .param("tool", "pmd")
+                        .param("reference", "pmd.xml"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/ajax/issues")
+                        .param("tool", "pmd")
+                        .param("reference", "pmd.xml")
+                        .param("property", "category")
+                        .param("value", "Code Style"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(jsonPath("$.data").isArray());
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/ajax/allIssues"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(jsonPath("$.data").isArray());
     }
 
     private byte[] getFileContent() throws IOException {

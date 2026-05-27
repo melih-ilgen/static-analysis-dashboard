@@ -67,6 +67,48 @@ class IssuesDetailControllerITest {
                 .andExpect(jsonPath("$.values", Matchers.hasItem(2)));
     }
 
+    @Test
+    void shouldVerifyNumberOfIssuesPerSeverity() throws Exception {
+        when(service.createDistributionBySeverity("tool", "reference"))
+                .thenReturn(new BarChartModel(Map.entry("WARNING_HIGH", 5)));
+
+        mockMvc.perform(get("/ajax/severity").param("tool", "tool").param("reference", "reference"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.labels").isArray())
+                .andExpect(jsonPath("$.labels", Matchers.hasItem("WARNING_HIGH")))
+                .andExpect(jsonPath("$.values").isArray())
+                .andExpect(jsonPath("$.values", Matchers.hasItem(5)));
+    }
+
+    @Test
+    void shouldVerifyNumberOfIssuesPerFileName() throws Exception {
+        when(service.createDistributionByFileName("tool", "reference"))
+                .thenReturn(new BarChartModel(Map.entry("Main.java", 10)));
+
+        mockMvc.perform(get("/ajax/fileName").param("tool", "tool").param("reference", "reference"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.labels").isArray())
+                .andExpect(jsonPath("$.labels", Matchers.hasItem("Main.java")))
+                .andExpect(jsonPath("$.values").isArray())
+                .andExpect(jsonPath("$.values", Matchers.hasItem(10)));
+    }
+
+    @Test
+    void shouldVerifyNumberOfIssuesPerType() throws Exception {
+        when(service.createDistributionByType("tool", "reference"))
+                .thenReturn(new BarChartModel(Map.entry("CyclomaticComplexity", 5)));
+
+        mockMvc.perform(get("/ajax/type").param("tool", "tool").param("reference", "reference"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.labels").isArray())
+                .andExpect(jsonPath("$.labels", Matchers.hasItem("CyclomaticComplexity")))
+                .andExpect(jsonPath("$.values").isArray())
+                .andExpect(jsonPath("$.values", Matchers.hasItem(5)));
+    }
+
     @ParameterizedTest(name = "Should return messages for \"/ajax/{0}\"")
     @ValueSource(strings = {"info", "error"})
     void shouldLogMessages(final String url) throws Exception {
@@ -82,5 +124,57 @@ class IssuesDetailControllerITest {
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.data.size()", Matchers.is(2)))
                 .andExpect(content().string(Matchers.containsString("[\"one\"],[\"two\"]")));
+    }
+
+    @Test
+    void shouldReturnIssuesView() throws Exception {
+        mockMvc.perform(get("/issues")
+                        .param("tool", "pmd")
+                        .param("reference", "1")
+                        .param("property", "category")
+                        .param("value", "Design"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.view()
+                        .name("issues"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                        .attribute("filterName", "Category"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                        .attribute("filterValue", "Design"));
+    }
+
+    @Test
+    void shouldReturnAllIssuesView() throws Exception {
+        mockMvc.perform(get("/allIssues"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.view()
+                        .name("all-issues"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                        .attribute("filterName", "Database"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                        .attribute("filterValue", "All Issues"));
+    }
+
+    @Test
+    void shouldReturnAjaxIssuesData() throws Exception {
+        when(service.createIssuesTable("pmd", "1", "category", "Design"))
+                .thenReturn(new edu.hm.hafner.dashboard.usecase.IssuesTable());
+
+        mockMvc.perform(get("/ajax/issues")
+                        .param("tool", "pmd")
+                        .param("reference", "1")
+                        .param("property", "category")
+                        .param("value", "Design"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    void shouldReturnAjaxAllIssuesData() throws Exception {
+        when(service.createIssuesTable("", "", "all", ""))
+                .thenReturn(new edu.hm.hafner.dashboard.usecase.IssuesTable());
+
+        mockMvc.perform(get("/ajax/allIssues"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
     }
 }
