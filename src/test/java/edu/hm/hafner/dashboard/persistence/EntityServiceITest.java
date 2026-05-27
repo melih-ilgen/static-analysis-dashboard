@@ -85,4 +85,68 @@ class EntityServiceITest {
         service.insert(new Report("reportId2", "report2"));
         assertThat(service.findAllReferences()).containsExactlyInAnyOrder("origin", "-");
     }
+
+    @Test
+    void shouldCoverAllSwitchBranchesAndAllLogic() {
+        service.insert(REPORT);
+        String toolId = REPORT.getId();
+        String fileName = REPORT.getOriginReportFile();
+
+        try (IssueBuilder builder = new IssueBuilder()) {
+            builder.setOrigin(toolId).setReference(fileName);
+
+            service.insert(builder.setCategory("Design")
+                    .setSeverity(edu.hm.hafner.analysis.Severity.WARNING_NORMAL)
+                    .setType("")
+                    .setFileName("-")
+                    .setMessage("cat")
+                    .build());
+
+            service.insert(builder.setCategory("Other1")
+                    .setSeverity(edu.hm.hafner.analysis.Severity.WARNING_HIGH)
+                    .setType("")
+                    .setFileName("-")
+                    .setMessage("sev")
+                    .build());
+
+            service.insert(builder.setCategory("Other2")
+                    .setSeverity(edu.hm.hafner.analysis.Severity.WARNING_NORMAL)
+                    .setType("Complexity")
+                    .setFileName("-")
+                    .setMessage("type")
+                    .build());
+
+            service.insert(builder.setCategory("Other3")
+                    .setSeverity(edu.hm.hafner.analysis.Severity.WARNING_NORMAL)
+                    .setType("")
+                    .setFileName("Unique.java")
+                    .setMessage("file")
+                    .build());
+        }
+
+        assertThat(service.selectIssuesByProperty(toolId, fileName, "category", "Design"))
+                .hasSize(1)
+                .extracting("message")
+                .containsExactly("cat");
+
+        assertThat(service.selectIssuesByProperty(toolId, fileName, "severity", "HIGH"))
+                .hasSize(1)
+                .extracting("message")
+                .containsExactly("sev");
+
+        assertThat(service.selectIssuesByProperty(toolId, fileName, "type", "Complexity"))
+                .hasSize(1)
+                .extracting("message")
+                .containsExactly("type");
+
+        assertThat(service.selectIssuesByProperty(toolId, fileName, "file", "Unique.java"))
+                .hasSize(1)
+                .extracting("message")
+                .containsExactly("file");
+
+        assertThat(service.selectIssuesByProperty(toolId, fileName, "unknown", ""))
+                .hasSize(4);
+
+        assertThat(service.selectIssuesByProperty("", "", "all", "")).hasSize(4);
+    }
 }

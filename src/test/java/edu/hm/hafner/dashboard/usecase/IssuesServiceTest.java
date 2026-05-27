@@ -15,6 +15,7 @@ import edu.hm.hafner.analysis.registry.ParserDescriptor;
 import edu.hm.hafner.dashboard.persistence.EntityService;
 import edu.hm.hafner.dashboard.util.InputStreamSourceReaderFactory;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
@@ -34,6 +35,7 @@ import org.springframework.core.io.FileUrlResource;
 class IssuesServiceTest {
     private static final String DUMMY_TOOL = "dummy-id";
     private static final String LABELS_JSON_PATH = "$.labels";
+    private static final String FIRST_DATASET_JSON_PATH = "$.values";
     private static final String CATEGORY = "category";
     private static final String TYPE = "type";
     private static final String SEVERITY = "severity";
@@ -113,6 +115,46 @@ class IssuesServiceTest {
                         "{\"labels\":[\"Design\",\"Documentation\",\"Best Practices\",\"Performance\",\"Code Style\",\"Error Prone\"],\"values\":[15,3,20,6,53,12]}");
     }
 
+    @Test
+    void shouldCreateSeverityDistribution() {
+        // Given
+        var service = createService();
+
+        // When
+        var distribution = service.createDistributionBySeverity(DUMMY_TOOL, "");
+
+        // Then
+        assertThat(toJson(distribution)).isEqualTo("{\"labels\":[\"HIGH\",\"NORMAL\"],\"values\":[12,97]}");
+    }
+
+    @Test
+    void shouldCreateFileNameDistribution() {
+        // Given
+        var service = createService();
+
+        // When
+        var distribution = service.createDistributionByFileName(DUMMY_TOOL, "");
+
+        // Then
+        assertThatJson(toJson(distribution)).inPath(LABELS_JSON_PATH).isArray().hasSize(43);
+        assertThatJson(toJson(distribution))
+                .inPath(FIRST_DATASET_JSON_PATH)
+                .isArray()
+                .hasSize(43);
+    }
+
+    @Test
+    void shouldCreateTypeDistribution() {
+        // Given
+        var service = createService();
+
+        // When
+        var distribution = service.createDistributionByType(DUMMY_TOOL, "");
+
+        // Then
+        assertThatJson(toJson(distribution)).inPath(LABELS_JSON_PATH).isArray().hasSize(25);
+    }
+
     private String toJson(final Object object) {
         var gson = new Gson();
         return gson.toJson(object);
@@ -147,6 +189,45 @@ class IssuesServiceTest {
 
         assertThatExceptionOfType(NoSuchElementException.class)
                 .isThrownBy(() -> service.getPropertyDistribution("does-not-exist", "", Issue::getCategory));
+    }
+
+    @Test
+    void shouldCreateIssuesTableWithFilteredIssues() {
+        // Given
+        var entityService = mock(EntityService.class);
+        var service = new DefaultIssuesService(entityService);
+
+        Issue issue = mock(Issue.class);
+        when(issue.getPackageName()).thenReturn("pkg");
+        when(issue.getFileName()).thenReturn("File.java");
+        when(issue.getLineStart()).thenReturn(10);
+        when(issue.getCategory()).thenReturn("Design");
+        when(issue.getType()).thenReturn("Type");
+        when(issue.getMessage()).thenReturn("Message");
+
+        when(entityService.selectIssuesByProperty("pmd", "ref", "category", "Design"))
+                .thenReturn(List.of(issue));
+
+        // When
+        IssuesTable table = service.createIssuesTable("pmd", "ref", "category", "Design");
+
+        // Then
+        assertThat(table).isNotNull();
+        assertThat(table.getData()).hasSize(1);
+        assertThat(table.getData().getFirst()).containsExactly("pkg", "File.java", "10", "Design", "Type", "Message");
+    }
+
+    @Test
+    void shouldCreateEmptyIssuesTableWhenNoIssuesFound() {
+        var entityService = mock(EntityService.class);
+        var service = new DefaultIssuesService(entityService);
+
+        when(entityService.selectIssuesByProperty("pmd", "ref", "category", "Design"))
+                .thenReturn(List.of());
+
+        IssuesTable table = service.createIssuesTable("pmd", "ref", "category", "Design");
+
+        assertThat(table.getData()).isEmpty();
     }
 
     @ParameterizedTest(name = "{index} => propertyName \"{0}\" should produce {1} labels")

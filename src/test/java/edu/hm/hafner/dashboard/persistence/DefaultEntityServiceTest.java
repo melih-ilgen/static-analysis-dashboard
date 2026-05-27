@@ -8,8 +8,12 @@ import edu.hm.hafner.analysis.IssueBuilder;
 import edu.hm.hafner.analysis.Report;
 import jakarta.persistence.EntityManager;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Tests the class {@link DefaultEntityService}.
@@ -137,6 +141,80 @@ class DefaultEntityServiceTest {
         service.deleteAllReports();
 
         verify(repository).deleteAll();
+    }
+
+    @ParameterizedTest(name = "Branch {0} should call correct repository method")
+    @CsvSource({"category, category", "severity, severity", "type, type", "file, file", "unknown, default", "all, all"})
+    void shouldCallCorrectRepositoryMethodBasedOnProperty(final String property, final String expectedBranch) {
+        var repository = mock(IssueRepository.class);
+        var service =
+                new DefaultEntityService(repository, mock(ReportRepository.class), MAPPER, mock(EntityManager.class));
+
+        String toolId = "pmd";
+        String originFileName = "ref123";
+        String value = "testValue";
+        var entityList = List.of(MAPPER.map(FIRST_ISSUE));
+
+        Map<String, Runnable> setups = Map.of(
+                "all", () -> when(repository.findAll()).thenReturn(entityList),
+                "category",
+                        () -> when(repository.findAllByOriginAndReferenceAndCategory(toolId, originFileName, value))
+                                .thenReturn(entityList),
+                "severity",
+                        () -> when(repository.findAllByOriginAndReferenceAndSeverity(toolId, originFileName, value))
+                                .thenReturn(entityList),
+                "type",
+                        () -> when(repository.findAllByOriginAndReferenceAndType(toolId, originFileName, value))
+                                .thenReturn(entityList),
+                "file",
+                        () -> when(repository.findAllByOriginAndReferenceAndFileName(toolId, originFileName, value))
+                                .thenReturn(entityList),
+                "default",
+                        () -> when(repository.findAllByOriginAndReference(toolId, originFileName))
+                                .thenReturn(entityList));
+
+        Objects.requireNonNull(setups.getOrDefault(expectedBranch, setups.get("default")))
+                .run();
+        // When
+        var result = service.selectIssuesByProperty(toolId, originFileName, property, value);
+
+        // Then
+        assertThat(result).containsExactly(FIRST_ISSUE);
+
+        Map<String, Runnable> verifications = Map.of(
+                "all", () -> verify(repository).findAll(),
+                "category",
+                        () -> verify(repository).findAllByOriginAndReferenceAndCategory(toolId, originFileName, value),
+                "severity",
+                        () -> verify(repository).findAllByOriginAndReferenceAndSeverity(toolId, originFileName, value),
+                "type", () -> verify(repository).findAllByOriginAndReferenceAndType(toolId, originFileName, value),
+                "file", () -> verify(repository).findAllByOriginAndReferenceAndFileName(toolId, originFileName, value),
+                "default", () -> verify(repository).findAllByOriginAndReference(toolId, originFileName));
+
+        Objects.requireNonNull(verifications.getOrDefault(expectedBranch, verifications.get("default")))
+                .run();
+    }
+
+    @Test
+    void shouldCallFindAllIfToolAndOriginAreBothEmpty() {
+        var repository = mock(IssueRepository.class);
+        var service =
+                new DefaultEntityService(repository, mock(ReportRepository.class), MAPPER, mock(EntityManager.class));
+
+        service.selectIssuesByProperty("", "", "category", "value");
+
+        verify(repository).findAll();
+    }
+
+    @Test
+    void shouldFallThroughToSwitchIfOnlyToolIsEmpty() {
+        var repository = mock(IssueRepository.class);
+        var service =
+                new DefaultEntityService(repository, mock(ReportRepository.class), MAPPER, mock(EntityManager.class));
+
+        service.selectIssuesByProperty("", "ref", "category", "value");
+
+        verify(repository).findAllByOriginAndReferenceAndCategory("", "ref", "value");
     }
 
     private EntityService createEntityService(final IssueRepository issueRepository) {
