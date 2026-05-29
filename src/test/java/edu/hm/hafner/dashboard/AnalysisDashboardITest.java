@@ -29,8 +29,8 @@ class AnalysisDashboardITest {
 
     @BeforeEach
     void setUp() {
-        service.deleteAllReports();
         service.deleteAllIssues();
+        service.deleteAllReports();
     }
 
     @Test
@@ -60,7 +60,7 @@ class AnalysisDashboardITest {
                         .file("file", getFileContent())
                         .param("tool", "pmd")
                         .param("reference", "pmd.xml"))
-                .andExpect(status().isOk());
+                .andExpect(status().is3xxRedirection());
 
         mockMvc.perform(MockMvcRequestBuilders.get("/ajax/issues")
                         .param("tool", "pmd")
