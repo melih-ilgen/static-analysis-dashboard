@@ -12,7 +12,9 @@ import edu.hm.hafner.analysis.Report;
 import edu.hm.hafner.analysis.Severity;
 import edu.hm.hafner.dashboard.usecase.BarChartModel;
 import edu.hm.hafner.dashboard.usecase.IssuesService;
+import edu.hm.hafner.dashboard.usecase.IssuesTable;
 import edu.hm.hafner.dashboard.usecase.MessagesTable;
+import edu.hm.hafner.dashboard.usecase.PieChartModel;
 import edu.hm.hafner.dashboard.usecase.ReportTable;
 import edu.hm.hafner.dashboard.usecase.TransientLoggingService;
 import java.util.Arrays;
@@ -22,6 +24,7 @@ import net.javacrumbs.jsonunit.assertj.JsonAssertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.ui.ConcurrentModel;
 
 /**
  * Tests the class {@link IssuesDetailController}.
@@ -202,6 +205,113 @@ class IssuesDetailControllerTest {
     }
 
     @Test
+    void shouldReturnPieChartOfCategoriesDistribution() {
+        var issuesService = mock(IssuesService.class);
+        var controller = createController(issuesService);
+
+        when(issuesService.createDistributionByCategory(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(EMPTY_DISTRIBUTION);
+
+        ResponseEntity<PieChartModel> empty = controller.getPieCategories(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(empty.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(empty.getBody()).inPath("$.data").isArray().isEmpty();
+
+        when(issuesService.createDistributionByCategory(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(SINGLETON_DISTRIBUTION);
+
+        ResponseEntity<PieChartModel> categories = controller.getPieCategories(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(categories.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(categories.getBody()).inPath("$.data").isArray().hasSize(1);
+        assertThatJson(categories.getBody()).inPath("$.data[0].name").isEqualTo(LABEL);
+        assertThatJson(categories.getBody()).inPath("$.data[0].value").isEqualTo(1);
+    }
+
+    @Test
+    void shouldReturnPieChartOfSeverityDistribution() {
+        var issuesService = mock(IssuesService.class);
+        var controller = createController(issuesService);
+
+        when(issuesService.createDistributionBySeverity(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(EMPTY_DISTRIBUTION);
+
+        ResponseEntity<PieChartModel> empty = controller.getPieSeverities(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(empty.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(empty.getBody()).inPath("$.data").isArray().isEmpty();
+
+        when(issuesService.createDistributionBySeverity(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(SINGLETON_DISTRIBUTION);
+
+        ResponseEntity<PieChartModel> severities = controller.getPieSeverities(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(severities.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(severities.getBody()).inPath("$.data").isArray().hasSize(1);
+        assertThatJson(severities.getBody()).inPath("$.data[0].name").isEqualTo(LABEL);
+        assertThatJson(severities.getBody()).inPath("$.data[0].value").isEqualTo(1);
+    }
+
+    @Test
+    void shouldReturnPieChartOfFileNameDistribution() {
+        var issuesService = mock(IssuesService.class);
+        var controller = createController(issuesService);
+
+        when(issuesService.createDistributionByFileName(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(EMPTY_DISTRIBUTION);
+
+        ResponseEntity<PieChartModel> empty = controller.getPieFileNames(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(empty.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(empty.getBody()).inPath("$.data").isArray().isEmpty();
+
+        when(issuesService.createDistributionByFileName(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(SINGLETON_DISTRIBUTION);
+
+        ResponseEntity<PieChartModel> fileNames = controller.getPieFileNames(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(fileNames.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(fileNames.getBody()).inPath("$.data").isArray().hasSize(1);
+        assertThatJson(fileNames.getBody()).inPath("$.data[0].name").isEqualTo(LABEL);
+        assertThatJson(fileNames.getBody()).inPath("$.data[0].value").isEqualTo(1);
+    }
+
+    @Test
+    void shouldReturnPieChartOfTypesDistribution() {
+        var issuesService = mock(IssuesService.class);
+        var controller = createController(issuesService);
+
+        when(issuesService.createDistributionByType(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(EMPTY_DISTRIBUTION);
+
+        ResponseEntity<PieChartModel> empty = controller.getPieTypes(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(empty.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(empty.getBody()).inPath("$.data").isArray().isEmpty();
+
+        when(issuesService.createDistributionByType(ORIGIN_CATEGORY, REFERENCE_CATEGORY))
+                .thenReturn(SINGLETON_DISTRIBUTION);
+
+        ResponseEntity<PieChartModel> types = controller.getPieTypes(ORIGIN_CATEGORY, REFERENCE_CATEGORY);
+
+        assertThat(types.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThatJson(types.getBody()).inPath("$.data").isArray().hasSize(1);
+        assertThatJson(types.getBody()).inPath("$.data[0].name").isEqualTo(LABEL);
+        assertThatJson(types.getBody()).inPath("$.data[0].value").isEqualTo(1);
+    }
+
+    @Test
+    void shouldCreatePieChartModelsToCoverConstructors() {
+        PieChartModel emptyModel = new PieChartModel(new HashMap<>());
+        assertThat(emptyModel.getData()).isEmpty();
+
+        PieChartModel singletonModel = new PieChartModel(entry(LABEL, 1));
+        assertThat(singletonModel.getData()).hasSize(1);
+        assertThat(singletonModel.getData().get(0).getName()).isEqualTo(LABEL);
+        assertThat(singletonModel.getData().get(0).getValue()).isEqualTo(1);
+    }
+
+    @Test
     void shouldReturnSampleReport() {
         var table = new ReportTable();
         table.add(new Report());
@@ -228,32 +338,6 @@ class IssuesDetailControllerTest {
         when(issuesService.createReportStatistics()).thenReturn(table);
 
         assertThatResponseContainsReports(controller.getReports(), firstLineReport, secondLineReport);
-    }
-
-    private String getDataJsonPath(final int index) {
-        return "$.data[" + index + "]";
-    }
-
-    private void assertThatResponseContainsReports(final ResponseEntity<?> issues, final Report... reports) {
-        assertThat(issues.getStatusCode()).isEqualTo(HttpStatus.OK);
-
-        for (int i = 0; i < reports.length; i++) {
-            var report = reports[i];
-
-            assertThatJson(issues.getBody())
-                    .inPath(getDataJsonPath(i))
-                    .isArray()
-                    .usingDefaultElementComparator()
-                    .containsExactly(
-                            report.getId(),
-                            report.getName(),
-                            report.getOriginReportFile(),
-                            String.valueOf(report.getSize()),
-                            String.valueOf(report.getSizeOf(Severity.ERROR)),
-                            String.valueOf(report.getSizeOf(Severity.WARNING_HIGH)),
-                            String.valueOf(report.getSizeOf(Severity.WARNING_NORMAL)),
-                            String.valueOf(report.getSizeOf(Severity.WARNING_LOW)));
-        }
     }
 
     @Test
@@ -301,7 +385,7 @@ class IssuesDetailControllerTest {
     void shouldReturnIssuesView() {
         var issuesService = mock(IssuesService.class);
         var controller = createController(issuesService);
-        var model = new org.springframework.ui.ConcurrentModel();
+        var model = new ConcurrentModel();
 
         var viewName = controller.getIssues("tool-id", "ref-id", "category", "Design", model);
 
@@ -317,7 +401,7 @@ class IssuesDetailControllerTest {
     void shouldReturnIssuesViewWithEmptyProperty() {
         var issuesService = mock(IssuesService.class);
         var controller = createController(issuesService);
-        var model = new org.springframework.ui.ConcurrentModel();
+        var model = new ConcurrentModel();
 
         var viewName = controller.getIssues("tool-id", "ref-id", "", "All", model);
 
@@ -329,7 +413,7 @@ class IssuesDetailControllerTest {
     void shouldReturnAllIssuesView() {
         var issuesService = mock(IssuesService.class);
         var controller = createController(issuesService);
-        var model = new org.springframework.ui.ConcurrentModel();
+        var model = new ConcurrentModel();
 
         var viewName = controller.getAllIssues(model);
 
@@ -345,7 +429,7 @@ class IssuesDetailControllerTest {
         var issuesService = mock(IssuesService.class);
         var controller = createController(issuesService);
 
-        var mockTable = mock(edu.hm.hafner.dashboard.usecase.IssuesTable.class);
+        var mockTable = mock(IssuesTable.class);
         when(issuesService.createIssuesTable("tool", "ref", "category", "Design"))
                 .thenReturn(mockTable);
 
@@ -360,13 +444,39 @@ class IssuesDetailControllerTest {
         var issuesService = mock(IssuesService.class);
         var controller = createController(issuesService);
 
-        var mockTable = mock(edu.hm.hafner.dashboard.usecase.IssuesTable.class);
+        var mockTable = mock(IssuesTable.class);
         when(issuesService.createIssuesTable("", "", "all", "")).thenReturn(mockTable);
 
         var response = controller.getAllIssuesData();
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEqualTo(mockTable);
+    }
+
+    private String getDataJsonPath(final int index) {
+        return "$.data[" + index + "]";
+    }
+
+    private void assertThatResponseContainsReports(final ResponseEntity<?> issues, final Report... reports) {
+        assertThat(issues.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        for (int i = 0; i < reports.length; i++) {
+            var report = reports[i];
+
+            assertThatJson(issues.getBody())
+                    .inPath(getDataJsonPath(i))
+                    .isArray()
+                    .usingDefaultElementComparator()
+                    .containsExactly(
+                            report.getId(),
+                            report.getName(),
+                            report.getOriginReportFile(),
+                            String.valueOf(report.getSize()),
+                            String.valueOf(report.getSizeOf(Severity.ERROR)),
+                            String.valueOf(report.getSizeOf(Severity.WARNING_HIGH)),
+                            String.valueOf(report.getSizeOf(Severity.WARNING_NORMAL)),
+                            String.valueOf(report.getSizeOf(Severity.WARNING_LOW)));
+        }
     }
 
     private Object[] asJson(final String... value) {

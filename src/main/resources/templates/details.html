@@ -6,18 +6,38 @@
     <div class="panel-body">
         <div class="container">
 
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label for="chartSelector" class="form-label">Anzeige auswählen:</label>
+                    <select id="chartSelector" class="form-select">
+                        <option value="all">Alle Diagramme anzeigen</option>
+                        <option value="chart-categories">Categories</option>
+                        <option value="chart-severity">Severity</option>
+                        <option value="chart-type">Type</option>
+                        <option value="chart-files">Files</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="row py-3">
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 chart-container" id="chart-categories">
                     <div class="card h-100">
                         <div class="card-header">
                             <div class="d-flex align-items-center">
                                 <span class="card-header-title"
                                       th:text="'Categories for Run #' + ${tool} + '-' + ${reference}">
                                 </span>
-                                <span class="icon-border">
-                                    <i class="bi-bar-chart-line-fill bi icon-right"></i>
-                                </span>
+                                <div class="ms-auto d-flex align-items-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-primary active chart-toggle" data-target="categories" data-type="bar" title="Balkendiagramm">
+                                            <i class="bi bi-bar-chart-fill"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary chart-toggle" data-target="categories" data-type="pie" title="Kuchendiagramm">
+                                            <i class="bi bi-pie-chart-fill"></i>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="card-body">
@@ -26,16 +46,23 @@
                     </div>
                 </div>
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 chart-container" id="chart-severity">
                     <div class="card h-100">
                         <div class="card-header">
                             <div class="d-flex align-items-center">
                                 <span class="card-header-title"
                                       th:text="'Severity for Run #' + ${tool} + '-' + ${reference}">
                                 </span>
-                                <span class="icon-border">
-                                    <i class="bi-bar-chart-line-fill bi icon-right"></i>
-                                </span>
+                                <div class="ms-auto d-flex align-items-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-primary active chart-toggle" data-target="severity" data-type="bar" title="Balkendiagramm">
+                                            <i class="bi bi-bar-chart-fill"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary chart-toggle" data-target="severity" data-type="pie" title="Kuchendiagramm">
+                                            <i class="bi bi-pie-chart-fill"></i>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="card-body">
@@ -47,16 +74,23 @@
 
             <div class="row py-3">
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 chart-container" id="chart-type">
                     <div class="card h-100">
                         <div class="card-header">
                             <div class="d-flex align-items-center">
                                 <span class="card-header-title"
                                       th:text="'Type for Run #' + ${tool} + '-' + ${reference}">
                                 </span>
-                                <span class="icon-border">
-                                    <i class="bi-bar-chart-line-fill bi icon-right"></i>
-                                </span>
+                                <div class="ms-auto d-flex align-items-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-primary active chart-toggle" data-target="type" data-type="bar" title="Balkendiagramm">
+                                            <i class="bi bi-bar-chart-fill"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary chart-toggle" data-target="type" data-type="pie" title="Kuchendiagramm">
+                                            <i class="bi bi-pie-chart-fill"></i>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="card-body">
@@ -65,17 +99,23 @@
                     </div>
                 </div>
 
-
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3 chart-container" id="chart-files">
                     <div class="card h-100">
                         <div class="card-header">
                             <div class="d-flex align-items-center">
                                 <span class="card-header-title"
                                       th:text="'Files for Run #' + ${tool} + '-' + ${reference}">
                                 </span>
-                                <span class="icon-border">
-                                    <i class="bi-file-earmark-code bi icon-right"></i>
-                                </span>
+                                <div class="ms-auto d-flex align-items-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-primary active chart-toggle" data-target="fileName" data-type="bar" title="Balkendiagramm">
+                                            <i class="bi bi-bar-chart-fill"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary chart-toggle" data-target="fileName" data-type="pie" title="Kuchendiagramm">
+                                            <i class="bi bi-pie-chart-fill"></i>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="card-body">
@@ -83,17 +123,12 @@
                         </div>
                     </div>
                 </div>
-
             </div>
 
             <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"
                     integrity="sha256-v0oiNSTkC3fDBL7GfhIiz1UfFIgM9Cxp3ARlWOEcB7E="
                     crossorigin="anonymous"></script>
 
-            <!-- JS file details.js will read the hidden parameters -->
-            <!--/*@thymesVar id="tool" type="java.lang.String"*/-->
-            <!--/*@thymesVar id="toolName" type="java.lang.String"*/-->
-            <!--/*@thymesVar id="reference" type="java.lang.String"*/-->
             <div hidden id="tool" th:text="${tool}"></div>
             <div hidden id="toolName" th:text="${toolName}"></div>
             <div hidden id="reference" th:text="${reference}"></div>
