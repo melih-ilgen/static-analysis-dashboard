@@ -1,0 +1,98 @@
+@startuml
+skinparam defaultTextAlignment center
+
+skinparam component {
+  BackgroundColor<<optional>> beige
+  BackgroundColor<<test>> lightGreen
+  BackgroundColor<<runtime>> lightBlue
+  BackgroundColor<<provided>> lightGray
+}
+
+skinparam package {
+  BackgroundColor #f4f4f4
+}
+
+component "edu.hm.hafner:analysis-dashboard\n\n2026-SNAPSHOT" as edu_hm_hafner_analysis_dashboard_war {
+
+    package "web" as web {
+    }
+    package "usecase" as usecase {
+    }
+    package "persistence" as persistence {
+    }
+
+    web .[#ABABAB]right.> usecase
+    usecase .[#ABABAB]right.> persistence
+}
+
+together {
+    component "edu.hm.hafner" as hafner_group #f4f4f4 {
+        component "edu.hm.hafner:analysis-model\n\n14.1.0" as edu_hm_hafner_analysis_model_jar
+        component "edu.hm.hafner:codingstyle\n\n6.6.0" as edu_hm_hafner_codingstyle_jar
+
+        edu_hm_hafner_analysis_model_jar -[hidden]right- edu_hm_hafner_codingstyle_jar
+    }
+
+    component "org.apache.commons:commons-lang3\n\n3.20.0" as org_apache_commons_commons_lang3_jar
+    component "com.github.spotbugs:spotbugs-annotations\n\n4.9.8" as com_github_spotbugs_spotbugs_annotations_jar
+
+    hafner_group -[hidden]right- org_apache_commons_commons_lang3_jar
+    org_apache_commons_commons_lang3_jar -[hidden]right- com_github_spotbugs_spotbugs_annotations_jar
+}
+
+component "Spring\norg.springframework" as spring_framework #f4f4f4 {
+    component "spring-webmvc\n\n7.0.6" as spring_webmvc
+    component "spring-web\n\n7.0.6" as spring_web
+    component "spring-context\n\n7.0.6" as spring_context
+    component "spring-core\n\n7.0.6" as spring_core
+    component "spring-beans\n\n7.0.6" as spring_beans
+
+    spring_webmvc -[hidden]right- spring_web
+    spring_web -[hidden]right- spring_context
+    spring_context -[hidden]right- spring_core
+    spring_core -[hidden]right- spring_beans
+}
+
+together {
+    component "org.springframework.data:spring-data-jpa\n\n4.0.4" as org_springframework_data_spring_data_jpa_jar
+    component "jakarta.persistence:jakarta.persistence-api\n\n3.2.0" as jakarta_persistence_jakarta_persistence_api_jar
+    component "jakarta.transaction:jakarta.transaction-api\n\n2.0.1" as jakarta_transaction_jakarta_transaction_api_jar
+
+    org_springframework_data_spring_data_jpa_jar -[hidden]right- jakarta_persistence_jakarta_persistence_api_jar
+    jakarta_persistence_jakarta_persistence_api_jar -[hidden]right- jakarta_transaction_jakarta_transaction_api_jar
+}
+
+together {
+    component "com.google.errorprone:error_prone_annotations\n\n2.48.0" as com_google_errorprone_error_prone_annotations_jar
+    component "jakarta.annotation:jakarta.annotation-api\n\n3.0.0" as jakarta_annotation_jakarta_annotation_api_jar
+
+    com_google_errorprone_error_prone_annotations_jar -[hidden]right- jakarta_annotation_jakarta_annotation_api_jar
+}
+
+com_github_spotbugs_spotbugs_annotations_jar -[hidden]right- spring_framework
+spring_framework -[hidden]right- org_springframework_data_spring_data_jpa_jar
+jakarta_transaction_jakarta_transaction_api_jar -[hidden]right- com_google_errorprone_error_prone_annotations_jar
+
+edu_hm_hafner_analysis_dashboard_war -[hidden]down- spring_framework
+edu_hm_hafner_analysis_dashboard_war .[#ABABAB]down.> edu_hm_hafner_analysis_model_jar
+edu_hm_hafner_analysis_dashboard_war .[#ABABAB]down.> edu_hm_hafner_codingstyle_jar
+edu_hm_hafner_analysis_dashboard_war .[#ABABAB]down.> org_apache_commons_commons_lang3_jar
+edu_hm_hafner_analysis_dashboard_war .[#ABABAB]down.> spring_context
+
+web .[#ABABAB]down.> spring_webmvc
+web .[#ABABAB]down.> spring_web
+web .[#ABABAB]down.> spring_core
+web .[#ABABAB]down.> com_github_spotbugs_spotbugs_annotations_jar
+
+usecase .[#ABABAB]down.> spring_core
+usecase .[#ABABAB]down..> spring_beans
+usecase .[#ABABAB]down.> spring_web
+usecase .[#ABABAB]down.> com_google_errorprone_error_prone_annotations_jar
+usecase .[#ABABAB]down.> jakarta_annotation_jakarta_annotation_api_jar
+
+persistence .[#ABABAB]down.> spring_beans
+persistence .[#ABABAB]down.> org_springframework_data_spring_data_jpa_jar
+persistence .[#ABABAB]down.> jakarta_persistence_jakarta_persistence_api_jar
+persistence .[#ABABAB]down.> jakarta_transaction_jakarta_transaction_api_jar
+
+@enduml
