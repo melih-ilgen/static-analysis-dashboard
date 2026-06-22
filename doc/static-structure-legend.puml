@@ -1,0 +1,109 @@
+@startuml
+set namespaceSeparator none
+
+skinparam package {
+  BackgroundColor #efefef
+  BorderColor #a0a0a0
+  FontName Arial Unicode MS
+  FontSize 20
+}
+
+skinparam class {
+  BackgroundColor #white
+  BorderColor #a0a0a0
+  FontName Arial Unicode MS
+  FontSize 20
+}
+
+skinparam note {
+  BackgroundColor Orange
+  BorderColor DarkOrange
+  FontName Arial
+  FontSize 14
+  FontColor black
+  RoundCorner 15
+  LineType solid
+}
+
+skinparam classFontSize 24
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 20
+
+skinparam ArrowColor black
+skinparam ArrowThickness 2
+
+hide circle
+hide interface fields
+
+note "Package" as n_pack
+note "Subpackage" as n_subpack
+note "PublicInterface\n(public = green)" as n_pub_interface
+note "InternalInterface\n(package-private = white)" as n_priv_interface
+
+note "Dependency\n(no label = uses,\n<<create>> = creates)" as n_use
+note "Realization (implements)" as n_implementierung
+note "Association" as n_assoc
+
+note "PublicClass\n(public = blue)" as n_pub_class
+note "Inheritance (extends)" as n_vererbung
+note "PackagePrivateClass\n(white)" as n_priv_class
+
+n_pack -[hidden]right- n_subpack
+n_subpack -[hidden]right- n_pub_interface
+n_pub_interface -[hidden]right- n_priv_interface
+
+n_pub_class -[hidden]right- n_vererbung
+n_vererbung -[hidden]right- n_priv_class
+
+package "example.package" as pack {
+    package "sub.package" as subpack {
+        interface "PublicInterface" as pubInterface <<interface>> #LightGreen
+        interface "InternalInterface" as privInterface <<Internal interface>>
+        pubInterface -[hidden]right- privInterface
+    }
+    class "PublicClass" as pubClass #LightBlue
+    class "PackagePrivateClass" as privClass
+    class "TargetClass" as targetclass
+
+}
+
+pubClass -right-|> privClass
+privClass .up.|> privInterface
+pubClass .up.> pubInterface
+privClass -up-> targetclass
+
+note as notes
+  <u><b>Notes</b></u>
+
+    The orange boxes and dotted lines
+    are only annotations explaining
+    the main diagram elements.
+
+    Annotations with two dotted lines
+    explain the relationship (arrow)
+    between those two elements.
+end note
+
+n_implementierung -[hidden]down- notes
+
+n_pack .down[#orange,dotted]. pack
+n_subpack .down[#orange,dotted]. subpack
+n_pub_interface .down[#orange,dotted]. pubInterface
+n_priv_interface .down[#orange,dotted]. privInterface
+
+n_pub_class .up[#orange,dotted]. pubClass
+n_priv_class .up[#orange,dotted]. privClass
+
+n_use .right[#orange,dotted]. pubInterface
+n_use .right[#orange,dotted]. pubClass
+
+n_implementierung .left[#orange,dotted]. privInterface
+n_implementierung .left[#orange,dotted]. privClass
+
+n_vererbung .up[#orange,dotted]. pubClass
+n_vererbung .up[#orange,dotted]. privClass
+
+n_assoc .left[#orange,dotted]. targetclass
+n_assoc .left[#orange,dotted]. privClass
+
+@enduml
