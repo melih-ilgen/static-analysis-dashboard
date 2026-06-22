@@ -1,0 +1,128 @@
+@startuml
+set namespaceSeparator none
+
+skinparam linetype ortho
+skinparam nodesep 70
+skinparam ranksep 90
+
+skinparam package {
+  BackgroundColor #efefef
+  BorderColor #a0a0a0
+  FontName Arial Unicode MS
+  FontSize 20
+}
+
+skinparam class {
+  BackgroundColor #white
+  BorderColor #a0a0a0
+  FontName Arial Unicode MS
+  FontSize 20
+}
+
+skinparam classFontSize 24
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 20
+
+skinparam ArrowColor black
+skinparam ArrowThickness 2
+
+hide circle
+hide interface fields
+
+package "edu.hm.hafner.dashboard" {
+
+    class AnalysisDashboard <<Public>> #LightBlue
+
+    package web {
+        class UploadController <<Public>> #LightBlue
+        class IssuesDetailController <<Public>> #LightBlue
+        class AnalysisDashboardController <<Public>> #LightBlue
+    }
+
+    package util {
+        class ApplicationLogger <<Public>> #LightBlue
+        class InputStreamSourceReaderFactory <<Public>> #LightBlue
+    }
+
+    package usecase {
+        interface IssuesService <<interface>> #LightGreen
+        interface LoggingService <<interface>> #LightGreen
+        class TransientLoggingService <<Public>> #LightBlue
+        class BarChartModel <<Public>> #LightBlue
+        class PieChartModel <<Public>> #LightBlue
+        class DataTableModel <<Public>> #LightBlue
+        class IssuesTable <<Public>> #LightBlue
+        class MessagesTable <<Public>> #LightBlue
+        class ReportTable <<Public>> #LightBlue
+        class IssuesTestData <<Public>> #LightBlue
+        class DefaultIssuesService <<Internal>>
+    }
+
+    package persistence {
+        interface EntityService <<interface>> #LightGreen
+        interface IssueRepository <<Internal interface>>
+        interface ReportRepository <<Internal interface>>
+        class DefaultEntityService <<Internal>>
+        class IssueEntity <<Internal>>
+        class ReportEntity <<Internal>>
+        class Mapper <<Internal>>
+    }
+}
+
+UploadController -[hidden]right- IssuesDetailController
+IssuesDetailController -[hidden]right- AnalysisDashboardController
+
+AnalysisDashboardController -[hidden]down- IssuesService
+ApplicationLogger -[hidden]right- TransientLoggingService
+DefaultIssuesService -[hidden]down- DefaultEntityService
+
+IssuesTable -up-|> DataTableModel
+MessagesTable -up-|> DataTableModel
+ReportTable -up-|> DataTableModel
+
+DefaultIssuesService .up.|> IssuesService
+TransientLoggingService .up.|> LoggingService
+DefaultEntityService .up.|> EntityService
+
+UploadController --> IssuesService
+UploadController -down-> LoggingService
+IssuesDetailController ---> IssuesService
+IssuesDetailController -down-> LoggingService
+AnalysisDashboardController ----> IssuesService
+
+UploadController .down.> InputStreamSourceReaderFactory : <<create>>
+
+IssuesDetailController .left.> BarChartModel
+IssuesDetailController .down.> PieChartModel : <<create>>
+IssuesDetailController ..> IssuesTable
+IssuesDetailController ..> MessagesTable : <<create>>
+IssuesDetailController ..> ReportTable
+
+DefaultIssuesService -down-> EntityService
+TransientLoggingService -down-> ApplicationLogger
+
+DefaultIssuesService .left.> InputStreamSourceReaderFactory
+DefaultIssuesService .up.> BarChartModel : <<create>>
+DefaultIssuesService .right.> DataTableModel
+DefaultIssuesService ..> IssuesTable : <<create>>
+DefaultIssuesService ..> ReportTable : <<create>>
+
+IssuesTestData --> IssuesService
+IssuesTestData -down-> EntityService
+IssuesTestData --> LoggingService
+
+IssuesTestData .left.> InputStreamSourceReaderFactory : <<create>>
+
+DefaultEntityService -down-> IssueRepository
+DefaultEntityService -down-> ReportRepository
+DefaultEntityService -down-> Mapper
+
+Mapper .down.> IssueEntity : <<create>>
+Mapper .down.> ReportEntity : <<create>>
+
+IssueRepository .down.> IssueEntity
+ReportRepository .down.> ReportEntity
+
+ReportEntity "1" -right-> "*" IssueEntity
+
+@enduml
