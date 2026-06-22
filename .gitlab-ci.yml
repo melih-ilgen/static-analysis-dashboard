@@ -1,3 +1,6 @@
+include:
+  - local: '.gitlab/renovate.gitlab-ci.yml'
+
 workflow:
   name: CI
   rules:
@@ -12,6 +15,7 @@ stages:
   - build
   - grading
   - deploy
+  - renovate
 
 build:
   stage: build
@@ -216,3 +220,7 @@ autograding:
           }
         ]
       }
+      
+run-renovate-bot:
+  stage: renovate
+  extends: .renovate
