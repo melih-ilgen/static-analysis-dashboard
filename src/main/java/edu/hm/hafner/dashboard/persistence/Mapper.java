@@ -50,28 +50,29 @@ class Mapper {
      * Converts a {@link Issue} to a {@link IssueEntity}.
      *
      * @param issue
-     *         the {@link Issue}
+     * the {@link Issue}
      *
      * @return the converted {@link IssueEntity}
      */
     IssueEntity map(final Issue issue) {
-        return new IssueEntity(
-                issue.getColumnStart(),
-                issue.getColumnEnd(),
-                issue.getLineStart(),
-                issue.getLineEnd(),
-                issue.getCategory(),
-                issue.getDescription(),
-                issue.getFileName(),
-                issue.getFingerprint(),
-                issue.getMessage(),
-                issue.getModuleName(),
-                issue.getOrigin(),
-                issue.getOriginName(),
-                issue.getPackageName(),
-                issue.getReference(),
-                issue.getSeverity().getName(),
-                issue.getType());
+        return new IssueEntityBuilder()
+                .setColumnStart(issue.getColumnStart())
+                .setColumnEnd(issue.getColumnEnd())
+                .setLineStart(issue.getLineStart())
+                .setLineEnd(issue.getLineEnd())
+                .setMessage(issue.getMessage())
+                .setDescription(issue.getDescription())
+                .setCategory(issue.getCategory())
+                .setType(issue.getType())
+                .setSeverity(issue.getSeverity().getName())
+                .setReference(issue.getReference())
+                .setOrigin(issue.getOrigin())
+                .setOriginName(issue.getOriginName())
+                .setModuleName(issue.getModuleName())
+                .setPackageName(issue.getPackageName())
+                .setFileName(issue.getFileName())
+                .setFingerprint(issue.getFingerprint())
+                .build();
     }
 
     /**
