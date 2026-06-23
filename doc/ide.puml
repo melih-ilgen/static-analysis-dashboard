@@ -1,0 +1,77 @@
+@startuml
+skinparam componentStyle uml2
+skinparam FontName Arial Black
+skinparam classFontName Arial
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 20
+skinparam classFontSize 24
+skinparam ArrowColor black
+
+skinparam node {
+  BorderColor #a0a0a0
+  BackgroundColor #f4f4f4
+  BackgroundColor<<Main>> gold
+  BorderColor black
+}
+
+skinparam artifact {
+  BackgroundColor #e4e4e4
+  BorderColor #a0a0a0
+  ArrowColor black
+  FontName Arial Unicode MS
+  FontSize 20
+  StereotypeFontSize 14
+}
+
+skinparam database {
+  BackgroundColor #e4e4e4
+  BorderColor black
+  FontName Arial Unicode MS
+  FontSize 20
+}
+
+node ":MacBook" <<device>> as macbook {
+
+    node ":macOS Tahoe 26.5.1" <<execution environment>> as os {
+
+        node ":Google Chrome 149.0" <<execution environment>> as browser {
+            artifact "index.html" <<artifact>> as index_html
+            artifact "ECharts.JS 5.5.0" <<artifact>> as echarts
+            artifact "jQuery 3.7.1" <<artifact>> as jquery
+            artifact "DataTables.JS 2.2.2" <<artifact>> as datatables
+            artifact "Bootstrap 5.3.3" <<artifact>> as bootstrap
+
+            index_html .up.> echarts
+            index_html .down.> jquery
+            index_html .up.> datatables
+            index_html .down.> bootstrap
+        }
+
+        node ":IntelliJ IDEA 2026.1.3" <<execution environment>> as intellij {
+
+            node ":Java LTS 21" <<execution environment>> as jre {
+
+                node ":Tomcat 11.0.18" <<execution environment>> as tomcat {
+
+                    artifact "analysis-dashboard-2026-SNAPSHOT.war" <<artifact>> as analysis_dashboard_war {
+                        artifact "spring-boot-4.0.4.jar" <<artifact>> as springboot
+                        artifact "analysis-dashboard-2026-SNAPSHOT.jar" <<artifact>> as analysis_dashboard_jar
+                        artifact "analysis-model-14.1.0.jar" <<artifact>> as analysis_model
+
+                    }
+                }
+
+                node ":H2 Database 2.4.240" <<execution environment>> as h2ee {
+                    database "Dashboard DB Schema\n" as dbschema
+                }
+            }
+        }
+    }
+}
+
+browser -up--- tomcat : " <<HTTP on localhost:8080>> "
+tomcat -down--- h2ee : " <<JDBC>> "
+
+analysis_dashboard_jar ..> springboot
+analysis_dashboard_jar ..> analysis_model
+@enduml
