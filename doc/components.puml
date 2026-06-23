@@ -27,8 +27,8 @@ component "edu.hm.hafner:analysis-dashboard\n\n2026-SNAPSHOT" as edu_hm_hafner_a
 
 together {
     component "edu.hm.hafner" as hafner_group #f4f4f4 {
-        component "edu.hm.hafner:analysis-model\n\n14.1.0" as edu_hm_hafner_analysis_model_jar
-        component "edu.hm.hafner:codingstyle\n\n6.6.0" as edu_hm_hafner_codingstyle_jar
+        component "analysis-model\n\n14.1.0" as edu_hm_hafner_analysis_model_jar
+        component "codingstyle\n\n6.6.0" as edu_hm_hafner_codingstyle_jar
 
         edu_hm_hafner_analysis_model_jar -[hidden]right- edu_hm_hafner_codingstyle_jar
     }
