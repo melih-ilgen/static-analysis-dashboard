@@ -1,0 +1,164 @@
+@startuml
+skin rose
+skinparam sequence {
+  BackgroundColor #4AD386
+  BorderColor #a0a0a0
+  BackgroundColor<<Main>> gold
+  BorderColor black
+  ArrowColor black
+  FontName Arial Unicode MS
+  FontSize 20
+  LifeLineBorderColor black
+  LifeLineBackgroundColor #AE396
+  ParticipantBackgroundColor #f4f4f4
+  ParticipantBorderColor black
+}
+skinparam actor {
+  BackgroundColor #f4f4f4
+  BorderColor #a0a0a0
+  BackgroundColor<<Main>> gold
+  BorderColor black
+  ArrowColor black
+  FontName Arial Unicode MS
+  FontSize 20
+  LifeLineBorderColor black
+  LifeLineBackgroundColor #AE396
+}
+skinparam classFontSize 24
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 20
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+hide circle
+hide footbox
+
+actor "Team Member" as User
+participant "Browser" as Browser
+participant "Spring REST Controller" as RestController
+participant "UploadController" as UploadController
+participant "DefaultIssuesService" as IssuesService
+participant "Report" as Report
+participant "Issue" as Issue
+participant "DefaultEntityService" as DefaultEntityService
+participant "Mapper" as Mapper
+participant "ReportEntity" as ReportEntity
+participant "IssueEntity" as IssueEntity
+participant "ReportRepository" as ReportRepository
+participant "IssueRepository" as IssueRepository
+database "Database" as DB
+
+User -> Browser : upload
+Browser -> RestController : POST /upload
+activate RestController
+
+RestController -> UploadController : upload(file, tool, reference, redirectAttributes)
+activate UploadController
+
+UploadController --> UploadController : processUpload(file, tool, reference, actualReference)
+activate UploadController
+
+alt File successfully parsed and contains data
+
+    UploadController -> IssuesService : parse(tool, actualReference, readerFactory)
+    activate IssuesService
+
+    create Report
+    IssuesService -->> Report : new Report()
+    activate Report
+
+    loop For each issue found by parser
+        create Issue
+        Report -->> Issue : new Issue(message)
+    end
+
+    Report --> IssuesService : report
+    deactivate Report
+
+    IssuesService --> UploadController : report
+    deactivate IssuesService
+
+    UploadController -> IssuesService : save(report)
+    activate IssuesService
+
+    IssuesService -> DefaultEntityService : insert(report)
+    activate DefaultEntityService
+
+    DefaultEntityService -> Mapper : map(report)
+    activate Mapper
+
+    loop For each issue in report
+        create IssueEntity
+        Mapper -->> IssueEntity : new IssueEntity(message)
+    end
+
+    create ReportEntity
+    Mapper -->> ReportEntity : new ReportEntity(toolId, toolName, originReportFile, issues)
+    activate ReportEntity
+    ReportEntity --> Mapper : reportEntity
+    deactivate ReportEntity
+
+    Mapper --> DefaultEntityService : reportEntity
+    deactivate Mapper
+
+    DefaultEntityService -> ReportRepository : save(reportEntity)
+    activate ReportRepository
+
+    ReportRepository -> DB : INSERT INTO report (origin_report_file, tool_id, tool_name, id)\nVALUES (?, ?, ?, ?)
+    activate DB
+    DB --> ReportRepository : reportEntity
+    deactivate DB
+
+    ReportRepository --> DefaultEntityService : reportEntity
+    deactivate ReportRepository
+
+    loop For each issueEntity in reportEntity
+        DefaultEntityService -> IssueRepository : save(issueEntity)
+        activate IssueRepository
+
+        IssueRepository -> DB : INSERT INTO issues (message, report_id, id)\nVALUES (?, ?, ?)
+        activate DB
+        DB --> IssueRepository : issueEntity
+        deactivate DB
+
+        IssueRepository --> DefaultEntityService : issueEntity
+        deactivate IssueRepository
+    end
+
+    DefaultEntityService -> Mapper : map(reportEntity)
+    activate Mapper
+
+    loop For each issueEntity in reportEntity
+        Mapper --> Mapper : map(issueEntity)
+    end
+
+    Mapper --> DefaultEntityService : report
+    deactivate Mapper
+
+    DefaultEntityService --> IssuesService : report
+    deactivate DefaultEntityService
+
+    IssuesService --> UploadController : report
+    deactivate IssuesService
+
+    UploadController --> RestController : String("redirect:/details?tool=...&reference=...")
+
+else ParseException / IllegalArgumentException
+
+    UploadController --> UploadController : handleUploadError(exception, tool, reference, actualReference, redirectAttributes)
+    activate UploadController
+    UploadController --> UploadController : "redirect:/upload"
+    deactivate UploadController
+
+    deactivate UploadController
+    UploadController --> RestController : String("redirect:/upload")
+
+end
+
+deactivate UploadController
+
+RestController --> Browser : HTML page (redirect /details or /upload)
+deactivate RestController
+
+Browser --> User : show HTML page
+
+@enduml
