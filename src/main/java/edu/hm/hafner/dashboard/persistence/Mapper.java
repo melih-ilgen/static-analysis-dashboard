@@ -28,7 +28,11 @@ class Mapper {
     Report map(final ReportEntity reportEntity) {
         List<Issue> issues = reportEntity.getIssues().stream().map(this::map).collect(Collectors.toList());
 
-        return new Report(reportEntity.getToolId(), reportEntity.getToolName(), reportEntity.getOriginReportFile())
+        return new ReportBuilder()
+                .withToolId(reportEntity.getToolId())
+                .withToolName(reportEntity.getToolName())
+                .withOriginReportFile(reportEntity.getOriginReportFile())
+                .build()
                 .addAll(issues);
     }
 
@@ -103,6 +107,63 @@ class Mapper {
                     .setSeverity(Severity.valueOf(issueEntity.getSeverity()))
                     .setType(issueEntity.getType())
                     .build();
+        }
+    }
+
+    /**
+     * Builder for {@link Report} instances to replace direct constructor calls.
+     */
+    static class ReportBuilder {
+        private String toolId = "-";
+        private String toolName = "-";
+        private String originReportFile = "-";
+
+        /**
+         * Sets the ID of the tool.
+         *
+         * @param id
+         * the ID of the tool
+         *
+         * @return this builder
+         */
+        ReportBuilder withToolId(final String id) {
+            this.toolId = id;
+            return this;
+        }
+
+        /**
+         * Sets the name of the tool.
+         *
+         * @param name
+         * the name of the tool
+         *
+         * @return this builder
+         */
+        ReportBuilder withToolName(final String name) {
+            this.toolName = name;
+            return this;
+        }
+
+        /**
+         * Sets the origin report file.
+         *
+         * @param file
+         * the origin report file
+         *
+         * @return this builder
+         */
+        ReportBuilder withOriginReportFile(final String file) {
+            this.originReportFile = file;
+            return this;
+        }
+
+        /**
+         * Builds the {@link Report} instance.
+         *
+         * @return the created report
+         */
+        Report build() {
+            return new Report(toolId, toolName, originReportFile);
         }
     }
 }

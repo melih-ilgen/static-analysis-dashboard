@@ -42,7 +42,9 @@ class UploadControllerTest {
         var redirectAttributes = mock(RedirectAttributes.class);
 
         var report = new Report("checkstyle-id", "file", "ref-file");
-        report.add(new edu.hm.hafner.analysis.IssueBuilder().build());
+        try (var issueBuilder = new edu.hm.hafner.analysis.IssueBuilder()) {
+            report.add(issueBuilder.build());
+        }
 
         when(issuesService.parse(eq("tool"), anyString(), any(InputStreamSourceReaderFactory.class)))
                 .thenReturn(report);
@@ -72,7 +74,9 @@ class UploadControllerTest {
         var redirectAttributes = mock(RedirectAttributes.class);
 
         var report = new Report("tool", "file", "filename.xml");
-        report.add(new edu.hm.hafner.analysis.IssueBuilder().build());
+        try (var issueBuilder = new edu.hm.hafner.analysis.IssueBuilder()) {
+            report.add(issueBuilder.build());
+        }
 
         when(issuesService.parse(eq("tool"), eq("filename.xml"), any(InputStreamSourceReaderFactory.class)))
                 .thenReturn(report);
