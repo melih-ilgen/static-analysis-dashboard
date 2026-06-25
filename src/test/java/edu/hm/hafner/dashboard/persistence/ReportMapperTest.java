@@ -44,7 +44,7 @@ class ReportMapperTest {
     private static final String ID = "id";
 
     private static final Report REPORT =
-            new Report(ID, "Name").addAll(HIGH, NORMAL_1, NORMAL_2, LOW_2_A, LOW_2_B, LOW_FILE_3);
+            new Report(ID, "Name", "-").addAll(HIGH, NORMAL_1, NORMAL_2, LOW_2_A, LOW_2_B, LOW_FILE_3);
 
     @Test
     void mapIssuesToReportEntity() {
