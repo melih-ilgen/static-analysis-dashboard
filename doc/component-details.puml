@@ -1,6 +1,16 @@
 @startuml
+
+allowmixing
 skinparam defaultTextAlignment center
 
+hide circle
+hide interface fields
+skinparam componentStyle uml2
+skinparam classAttributeIconSize 0
+skinparam defaultTextAlignment center
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 80
 skinparam component {
   BackgroundColor<<optional>> beige
   BackgroundColor<<test>> lightGreen
@@ -27,13 +37,25 @@ component "edu.hm.hafner:analysis-dashboard\n\n2026-SNAPSHOT" as edu_hm_hafner_a
 
 together {
     component "edu.hm.hafner" as hafner_group #f4f4f4 {
-        component "edu.hm.hafner:analysis-model\n\n14.1.0" as edu_hm_hafner_analysis_model_jar
-        component "edu.hm.hafner:codingstyle\n\n6.6.0" as edu_hm_hafner_codingstyle_jar
+        component "analysis-model\n14.1.0" as edu_hm_hafner_analysis_model_jar {
+        class "ParserDescriptor"
+        class "Issue"
+        class "ParsingException"
+        class "Report"
+        class "ParserRegistry"
+        class "ParsingCanceledException"
+        class "Severity"
+        class "IssueBuilder"
+        }
+        component "codingstyle\n\n6.6.0" as edu_hm_hafner_codingstyle_jar
 
         edu_hm_hafner_analysis_model_jar -[hidden]right- edu_hm_hafner_codingstyle_jar
     }
 
-    component "org.apache.commons:commons-lang3\n\n3.20.0" as org_apache_commons_commons_lang3_jar
+    component "org.apache.commons:commons-lang3\n\n3.20.0" as org_apache_commons_commons_lang3_jar {
+        class "StringUtils"
+        class "ExceptionUtils"
+    }
     component "com.github.spotbugs:spotbugs-annotations\n\n4.9.8" as com_github_spotbugs_spotbugs_annotations_jar
 
     hafner_group -[hidden]right- org_apache_commons_commons_lang3_jar
@@ -41,10 +63,19 @@ together {
 }
 
 component "Spring\norg.springframework" as spring_framework #f4f4f4 {
-    component "spring-webmvc\n\n7.0.6" as spring_webmvc
-    component "spring-web\n\n7.0.6" as spring_web
+    component "spring-webmvc\n\n7.0.6" as spring_webmvc {
+        interface "Model"
+        interface "RedirectAttributes"
+    }
+    component "spring-web\n\n7.0.6" as spring_web{
+        class "MediaType"
+        class "ResponseEntity"
+        interface "MultipartFile"
+    }
     component "spring-context\n\n7.0.6" as spring_context
-    component "spring-core\n\n7.0.6" as spring_core
+    component "spring-core\n\n7.0.6" as spring_core {
+    class "FileUrlResource"
+    }
     component "spring-beans\n\n7.0.6" as spring_beans
 
     spring_webmvc -[hidden]right- spring_web
@@ -54,8 +85,13 @@ component "Spring\norg.springframework" as spring_framework #f4f4f4 {
 }
 
 together {
-    component "org.springframework.data:spring-data-jpa\n\n4.0.4" as org_springframework_data_spring_data_jpa_jar
-    component "jakarta.persistence:jakarta.persistence-api\n\n3.2.0" as jakarta_persistence_jakarta_persistence_api_jar
+    component "org.springframework.data:spring-data-jpa\n\n4.0.4" as org_springframework_data_spring_data_jpa_jar {
+        interface "JpaRepository"
+    }
+    component "jakarta.persistence:jakarta.persistence-api\n\n3.2.0" as jakarta_persistence_jakarta_persistence_api_jar {
+        interface "EntityManager"
+        interface "TypedQuery"
+    }
     component "jakarta.transaction:jakarta.transaction-api\n\n2.0.1" as jakarta_transaction_jakarta_transaction_api_jar
 
     org_springframework_data_spring_data_jpa_jar -[hidden]right- jakarta_persistence_jakarta_persistence_api_jar
