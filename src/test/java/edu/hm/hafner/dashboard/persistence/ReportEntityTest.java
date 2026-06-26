@@ -37,6 +37,11 @@ class ReportEntityTest {
     }
 
     private ReportEntity createReport(final List<IssueEntity> issues) {
-        return new ReportEntity("id", "name", "origin", issues);
+        return new ReportEntity.ReportEntityBuilder()
+                .setToolId("id")
+                .setToolName("name")
+                .setOriginReportFile("origin")
+                .setIssues(issues)
+                .build();
     }
 }
