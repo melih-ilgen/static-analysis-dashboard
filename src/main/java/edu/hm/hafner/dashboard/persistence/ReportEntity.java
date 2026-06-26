@@ -10,8 +10,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * POJO to store a {@link Report} in the database.
@@ -32,12 +34,11 @@ final class ReportEntity {
     @JoinColumn(name = "report_id")
     private final List<IssueEntity> issues;
 
-    ReportEntity(
-            final String toolId, final String toolName, final String originReportFile, final List<IssueEntity> issues) {
-        this.toolId = toolId;
-        this.toolName = toolName;
-        this.originReportFile = originReportFile;
-        this.issues = List.copyOf(issues);
+    private ReportEntity(final ReportEntityBuilder builder) {
+        this.toolId = builder.toolId;
+        this.toolName = builder.toolName;
+        this.originReportFile = builder.originReportFile;
+        this.issues = List.copyOf(builder.issues);
     }
 
     /**
@@ -45,7 +46,7 @@ final class ReportEntity {
      * in application code.
      */
     ReportEntity() {
-        this("", "", "", List.of());
+        this(new ReportEntityBuilder());
     }
 
     @VisibleForTesting
@@ -123,5 +124,41 @@ final class ReportEntity {
         result = 31 * result + Objects.hashCode(originReportFile);
         result = 31 * result + Objects.hashCode(issues);
         return result;
+    }
+
+    /**
+     * Builder to create new {@link ReportEntity} instances.
+     * Uses the fluent interface pattern to replace the telescopic constructor.
+     */
+    static class ReportEntityBuilder {
+        private String toolId = StringUtils.EMPTY;
+        private String toolName = StringUtils.EMPTY;
+        private String originReportFile = StringUtils.EMPTY;
+        private List<IssueEntity> issues = new ArrayList<>();
+
+        ReportEntityBuilder setToolId(final String toolId) {
+            this.toolId = Objects.requireNonNull(toolId, "toolId must not be null.");
+            return this;
+        }
+
+        ReportEntityBuilder setToolName(final String toolName) {
+            this.toolName = Objects.requireNonNull(toolName, "toolName must not be null.");
+            return this;
+        }
+
+        ReportEntityBuilder setOriginReportFile(final String originReportFile) {
+            this.originReportFile = Objects.requireNonNull(originReportFile, "originReportFile must not be null.");
+            return this;
+        }
+
+        ReportEntityBuilder setIssues(final List<IssueEntity> issues) {
+            Objects.requireNonNull(issues, "issues must not be null.");
+            this.issues = new ArrayList<>(issues);
+            return this;
+        }
+
+        ReportEntity build() {
+            return new ReportEntity(this);
+        }
     }
 }

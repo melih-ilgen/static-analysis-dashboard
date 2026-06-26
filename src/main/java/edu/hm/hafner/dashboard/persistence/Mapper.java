@@ -47,7 +47,12 @@ class Mapper {
     ReportEntity map(final Report report) {
         var issues = report.stream().map(this::map).toList();
 
-        return new ReportEntity(report.getId(), report.getName(), report.getOriginReportFile(), issues);
+        return new ReportEntity.ReportEntityBuilder()
+                .setToolId(report.getId())
+                .setToolName(report.getName())
+                .setOriginReportFile(report.getOriginReportFile())
+                .setIssues(issues)
+                .build();
     }
 
     /**
