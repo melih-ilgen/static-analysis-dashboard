@@ -8,3 +8,5 @@ Elias used GitHub Copilot for line completion in JavaDoc comments.
 
 ## Signing
 Elias Franke
+Ammar El Sadig
+Melih Ilgen
