@@ -16,7 +16,7 @@ class ReportEntityBuilderTest {
     @Test
     void shouldBuildReportEntityWithAllProperties() {
         // Given
-        IssueEntity issue = new IssueEntityBuilder()
+        IssueEntity issue = new IssueEntity.Builder()
                 .setFileName("Test.java")
                 .setMessage("Test message")
                 .build();
