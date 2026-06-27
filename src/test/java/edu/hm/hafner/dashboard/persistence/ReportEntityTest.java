@@ -7,8 +7,10 @@ import nl.jqno.equalsverifier.EqualsVerifier;
 import org.junit.jupiter.api.Test;
 
 class ReportEntityTest {
-    private static final IssueEntity RED = new IssueEntity(1, 0, 0, 0, "", "", "", "", "", "", "", "", "", "", "", "");
-    private static final IssueEntity BLUE = new IssueEntity(0, 0, 0, 0, "", "", "", "", "", "", "", "", "", "", "", "");
+    private static final IssueEntity RED =
+            new IssueEntity.Builder().setColumnStart(1).build();
+    private static final IssueEntity BLUE =
+            new IssueEntity.Builder().setColumnStart(0).build();
 
     @Test
     void shouldAdhereToEquals() {

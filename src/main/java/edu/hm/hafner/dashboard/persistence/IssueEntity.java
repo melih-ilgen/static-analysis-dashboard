@@ -1,7 +1,6 @@
 package edu.hm.hafner.dashboard.persistence;
 
 import edu.hm.hafner.analysis.Issue;
-import edu.hm.hafner.util.VisibleForTesting;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -15,14 +14,15 @@ import org.apache.commons.lang3.StringUtils;
  * POJO to store an {@link Issue} in the database.
  *
  * @author Deniz Mardin
+ * @author Melih Ilgen
  */
 @Entity
 @Table(name = "issues")
-@SuppressWarnings({"JpaObjectClassSignatureInspection", "PMD.DataClass"})
-final class IssueEntity {
+@SuppressWarnings({"PMD.DataClass", "JpaObjectClassSignatureInspection"})
+class IssueEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private final int id;
 
     private final String category;
     private final int columnStart;
@@ -44,222 +44,103 @@ final class IssueEntity {
     private final String severity;
     private final String type;
 
-    @SuppressWarnings("checkstyle:ParameterNumber")
-    IssueEntity(
-            final int columnStart,
-            final int columnEnd,
-            final int lineStart,
-            final int lineEnd,
-            final String category,
-            final String description,
-            final String fileName,
-            final String fingerprint,
-            final String message,
-            final String moduleName,
-            final String origin,
-            final String originName,
-            final String packageName,
-            final String reference,
-            final String severity,
-            final String type) {
-        this.category = category;
-        this.columnStart = columnStart;
-        this.columnEnd = columnEnd;
-        this.description = description;
-        this.fileName = fileName;
-        this.fingerprint = fingerprint;
-        this.lineStart = lineStart;
-        this.lineEnd = lineEnd;
-        this.message = message;
-        this.moduleName = moduleName;
-        this.origin = origin;
-        this.originName = originName;
-        this.packageName = packageName;
-        this.reference = reference;
-        this.severity = severity;
-        this.type = type;
-    }
-
     /**
-     * Creates a new empty instance of {@link IssueEntity}. This constructor is required by JPA, you must not use it in
-     * application code.
+     * JPA standard constructor. Required by Hibernate to instantiate entities.
+     * Uses the Builder to initialize all default values.
      */
     IssueEntity() {
-        this(
-                0,
-                0,
-                0,
-                0,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY,
-                StringUtils.EMPTY);
-    }
-
-    @VisibleForTesting
-    IssueEntity(final int customId) {
-        this();
-
-        this.id = customId;
+        this(new Builder());
     }
 
     /**
-     * Returns the ID of the {@link IssueEntity}.
+     * Creates a new {@link IssueEntity} using the specified {@link Builder}.
      *
-     * @return the ID
+     * @param builder the builder containing the properties
      */
+    private IssueEntity(final Builder builder) {
+        this.id = builder.id;
+        this.category = builder.category;
+        this.columnStart = builder.columnStart;
+        this.columnEnd = builder.columnEnd;
+        this.description = builder.description;
+        this.fileName = builder.fileName;
+        this.fingerprint = builder.fingerprint;
+        this.lineStart = builder.lineStart;
+        this.lineEnd = builder.lineEnd;
+        this.message = builder.message;
+        this.moduleName = builder.moduleName;
+        this.origin = builder.origin;
+        this.originName = builder.originName;
+        this.packageName = builder.packageName;
+        this.reference = builder.reference;
+        this.severity = builder.severity;
+        this.type = builder.type;
+    }
+
     int getId() {
         return id;
     }
 
-    /**
-     * Returns the category of the {@link IssueEntity}.
-     *
-     * @return the category
-     */
     String getCategory() {
         return category;
     }
 
-    /**
-     * Returns the end of the column for the {@link IssueEntity}.
-     *
-     * @return the end of the column
-     */
-    int getColumnEnd() {
-        return columnEnd;
-    }
-
-    /**
-     * Returns the start of the column for the {@link IssueEntity}.
-     *
-     * @return the start of the column
-     */
     int getColumnStart() {
         return columnStart;
     }
 
-    /**
-     * Returns the description for the {@link IssueEntity}.
-     *
-     * @return the description
-     */
+    int getColumnEnd() {
+        return columnEnd;
+    }
+
     String getDescription() {
         return description;
     }
 
-    /**
-     * Returns the file name of the {@link IssueEntity}.
-     *
-     * @return the file name
-     */
     String getFileName() {
         return fileName;
     }
 
-    /**
-     * Returns the fingerprint of the {@link IssueEntity}.
-     *
-     * @return the fingerprint
-     */
     String getFingerprint() {
         return fingerprint;
     }
 
-    /**
-     * Returns the end of line for the {@link IssueEntity}.
-     *
-     * @return the end of the line
-     */
-    int getLineEnd() {
-        return lineEnd;
-    }
-
-    /**
-     * Returns the start of the line for the {@link IssueEntity}.
-     *
-     * @return the start of the line
-     */
     int getLineStart() {
         return lineStart;
     }
 
-    /**
-     * Returns the message of the {@link IssueEntity}.
-     *
-     * @return the message
-     */
+    int getLineEnd() {
+        return lineEnd;
+    }
+
     String getMessage() {
         return message;
     }
 
-    /**
-     * Returns the module name of the {@link IssueEntity}.
-     *
-     * @return the module name
-     */
     String getModuleName() {
         return moduleName;
     }
 
-    /**
-     * Returns the origin of the {@link IssueEntity}.
-     *
-     * @return the origin
-     */
     String getOrigin() {
         return origin;
     }
 
-    /**
-     * Returns the name of the origin of the {@link IssueEntity}.
-     *
-     * @return the origin name
-     */
     String getOriginName() {
         return originName;
     }
 
-    /**
-     * Returns the package name of the {@link IssueEntity}.
-     *
-     * @return the package
-     */
     String getPackageName() {
         return packageName;
     }
 
-    /**
-     * Returns the reference of the {@link IssueEntity}.
-     *
-     * @return the reference
-     */
     String getReference() {
         return reference;
     }
 
-    /**
-     * Returns the severity of the {@link IssueEntity}.
-     *
-     * @return the severity
-     */
     String getSeverity() {
         return severity;
     }
 
-    /**
-     * Returns the type of the {@link IssueEntity}.
-     *
-     * @return the type
-     */
     String getType() {
         return type;
     }
@@ -272,8 +153,7 @@ final class IssueEntity {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-
-        var that = (IssueEntity) o;
+        IssueEntity that = (IssueEntity) o;
         return columnStart == that.columnStart
                 && columnEnd == that.columnEnd
                 && lineStart == that.lineStart
@@ -294,22 +174,147 @@ final class IssueEntity {
 
     @Override
     public int hashCode() {
-        int result = Objects.hashCode(category);
-        result = 31 * result + columnStart;
-        result = 31 * result + columnEnd;
-        result = 31 * result + Objects.hashCode(description);
-        result = 31 * result + Objects.hashCode(fileName);
-        result = 31 * result + Objects.hashCode(fingerprint);
-        result = 31 * result + lineStart;
-        result = 31 * result + lineEnd;
-        result = 31 * result + Objects.hashCode(message);
-        result = 31 * result + Objects.hashCode(moduleName);
-        result = 31 * result + Objects.hashCode(origin);
-        result = 31 * result + Objects.hashCode(originName);
-        result = 31 * result + Objects.hashCode(packageName);
-        result = 31 * result + Objects.hashCode(reference);
-        result = 31 * result + Objects.hashCode(severity);
-        result = 31 * result + Objects.hashCode(type);
-        return result;
+        return Objects.hash(
+                category,
+                columnStart,
+                columnEnd,
+                description,
+                fileName,
+                fingerprint,
+                lineStart,
+                lineEnd,
+                message,
+                moduleName,
+                origin,
+                originName,
+                packageName,
+                reference,
+                severity,
+                type);
+    }
+
+    /**
+     * Builder to create new {@link IssueEntity} instances.
+     */
+    @SuppressWarnings("PMD.TooManyFields")
+    static class Builder {
+        private int id;
+        private String category = StringUtils.EMPTY;
+        private int columnStart;
+        private int columnEnd;
+        private String description = StringUtils.EMPTY;
+        private String fileName = StringUtils.EMPTY;
+        private String fingerprint = StringUtils.EMPTY;
+        private int lineStart;
+        private int lineEnd;
+        private String message = StringUtils.EMPTY;
+        private String moduleName = StringUtils.EMPTY;
+        private String origin = StringUtils.EMPTY;
+        private String originName = StringUtils.EMPTY;
+        private String packageName = StringUtils.EMPTY;
+        private String reference = StringUtils.EMPTY;
+        private String severity = StringUtils.EMPTY;
+        private String type = StringUtils.EMPTY;
+
+        Builder setId(final int id) {
+            this.id = id;
+            return this;
+        }
+
+        Builder setCategory(final String category) {
+            this.category = Objects.requireNonNull(category);
+            return this;
+        }
+
+        Builder setColumnStart(final int columnStart) {
+            this.columnStart = columnStart;
+            return this;
+        }
+
+        Builder setColumnEnd(final int columnEnd) {
+            this.columnEnd = columnEnd;
+            return this;
+        }
+
+        Builder setDescription(final String description) {
+            this.description = Objects.requireNonNull(description);
+            return this;
+        }
+
+        Builder setFileName(final String fileName) {
+            this.fileName = Objects.requireNonNull(fileName);
+            return this;
+        }
+
+        Builder setFingerprint(final String fingerprint) {
+            this.fingerprint = Objects.requireNonNull(fingerprint);
+            return this;
+        }
+
+        Builder setLineStart(final int lineStart) {
+            this.lineStart = lineStart;
+            return this;
+        }
+
+        Builder setLineEnd(final int lineEnd) {
+            this.lineEnd = lineEnd;
+            return this;
+        }
+
+        Builder setMessage(final String message) {
+            this.message = Objects.requireNonNull(message);
+            return this;
+        }
+
+        Builder setModuleName(final String moduleName) {
+            this.moduleName = Objects.requireNonNull(moduleName);
+            return this;
+        }
+
+        Builder setOrigin(final String origin) {
+            this.origin = Objects.requireNonNull(origin);
+            return this;
+        }
+
+        Builder setOriginName(final String originName) {
+            this.originName = Objects.requireNonNull(originName);
+            return this;
+        }
+
+        Builder setPackageName(final String packageName) {
+            this.packageName = Objects.requireNonNull(packageName);
+            return this;
+        }
+
+        Builder setReference(final String reference) {
+            this.reference = Objects.requireNonNull(reference);
+            return this;
+        }
+
+        Builder setSeverity(final String severity) {
+            this.severity = Objects.requireNonNull(severity);
+            return this;
+        }
+
+        Builder setType(final String type) {
+            this.type = Objects.requireNonNull(type);
+            return this;
+        }
+
+        /**
+         * Builds the {@link IssueEntity} by passing the builder to the private constructor.
+         *
+         * @return the created entity
+         */
+        IssueEntity build() {
+            if (lineStart < 0 || lineEnd < 0 || columnStart < 0 || columnEnd < 0) {
+                throw new IllegalStateException("Line and column parameters coordinates cannot be negative.");
+            }
+            if (lineStart > lineEnd && lineEnd != 0) {
+                throw new IllegalStateException("Line start cannot be greater than line end.");
+            }
+
+            return new IssueEntity(this);
+        }
     }
 }

@@ -54,12 +54,12 @@ class Mapper {
      * Converts a {@link Issue} to a {@link IssueEntity}.
      *
      * @param issue
-     * the {@link Issue}
+     *         the {@link Issue}
      *
      * @return the converted {@link IssueEntity}
      */
     IssueEntity map(final Issue issue) {
-        return new IssueEntityBuilder()
+        return new IssueEntity.Builder()
                 .setColumnStart(issue.getColumnStart())
                 .setColumnEnd(issue.getColumnEnd())
                 .setLineStart(issue.getLineStart())
