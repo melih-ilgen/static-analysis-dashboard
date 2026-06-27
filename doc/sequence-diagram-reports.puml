@@ -1,0 +1,173 @@
+@startuml
+skin rose
+skinparam sequence {
+  BackgroundColor #4AD386
+  BorderColor #a0a0a0
+  BackgroundColor<<Main>> gold
+  BorderColor black
+  ArrowColor black
+  FontName Arial Unicode MS
+  FontSize 20
+  LifeLineBorderColor black
+  LifeLineBackgroundColor #AE396
+  ParticipantBackgroundColor #f4f4f4
+  ParticipantBorderColor black
+}
+skinparam actor {
+  BackgroundColor #f4f4f4
+  BorderColor #a0a0a0
+  BackgroundColor<<Main>> gold
+  BorderColor black
+  ArrowColor black
+  FontName Arial Unicode MS
+  FontSize 20
+  LifeLineBorderColor black
+  LifeLineBackgroundColor #AE396
+}
+skinparam classFontSize 24
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 20
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+hide circle
+hide footbox
+
+actor "Team Member" as User
+participant ":Browser" as Browser
+participant ":Spring REST Controller" as RestController
+participant ":AnalysisDashboardController" as DashboardController
+participant ":IssuesDetailController" as DetailController
+participant ":DefaultIssuesService" as IssuesService
+participant ":DefaultEntityService" as EntityService
+participant ":ReportRepository" as Repo
+participant ":Mapper" as Mapper
+participant ":IssueRepository" as IssueRepo
+database "db:Database" as DB
+
+== 1. Aufruf: HTML-Seite für die Report-Übersicht laden ==
+
+User -> Browser : Klickt auf "Reports"
+activate Browser
+
+Browser -> RestController : GET /reports
+activate RestController
+
+RestController -> DashboardController : createReports()
+activate DashboardController
+
+DashboardController --> RestController : "reports" : String
+deactivate DashboardController
+
+RestController --> Browser : reports.html
+deactivate RestController
+
+== 2. Aufruf: Asynchrones Laden der Tabelleninhalte ==
+
+Browser ->> RestController : GET /ajax/reports
+activate RestController
+
+RestController -> DetailController : getReports()
+activate DetailController
+
+DetailController -> IssuesService : createReportStatistics()
+activate IssuesService
+
+IssuesService -> EntityService : selectAllReports()
+activate EntityService
+
+EntityService -> Repo : findAll()
+activate Repo
+
+Repo -> DB : SELECT id, origin_report_file, tool_id, tool_name FROM report
+activate DB
+DB --> Repo : resultSet
+deactivate DB
+
+loop for each Report Row
+    create participant ":ReportEntity" as ReportEntity
+    Repo -->> ReportEntity : new ReportEntity("spotbugs", "SpotBugs", "test", issues)
+end
+
+Repo --> EntityService : : List<ReportEntity>
+deactivate Repo
+
+loop for each ReportEntity in Stream
+    EntityService -> Mapper : map(reportEntity)
+    activate Mapper
+
+    Mapper -> ReportEntity : getIssues()
+    activate ReportEntity
+
+    ReportEntity -> IssueRepo : << implicit >> findByReportId(this.id)
+    activate IssueRepo
+
+    IssueRepo -> DB : SELECT message FROM issues WHERE report_id = ?
+    activate DB
+    DB --> IssueRepo : resultSet
+    deactivate DB
+
+    loop for each Issue Row
+        create participant ":IssueEntity" as IssueEntity
+        IssueRepo -->> IssueEntity : new IssueEntity(message)
+    end
+
+    IssueRepo --> ReportEntity : : List<IssueEntity>
+    deactivate IssueRepo
+
+    ReportEntity --> Mapper : : List<IssueEntity>
+    deactivate ReportEntity
+
+    loop for each IssueEntity in Stream
+        Mapper -> Mapper : map(issueEntity)
+        activate Mapper
+
+        create participant ":Issue" as Issue
+        Mapper -->> Issue : new Issue(message)
+        activate Issue
+        Issue --> Mapper : : Issue
+        deactivate Issue
+
+        deactivate Mapper
+    end
+
+    create participant ":Report" as Report
+    Mapper -->> Report : new Report("spotbugs", "SpotBugs", "test")
+    activate Report
+
+    Mapper -> Report : addAll(issues)
+    activate Report
+    Report --> Mapper : : Report
+    deactivate Report
+
+    Mapper --> EntityService : : Report
+    deactivate Report
+    deactivate Mapper
+end
+
+EntityService --> IssuesService : reports : Set<Report>
+deactivate EntityService
+
+create participant ":ReportTable" as ReportTable
+IssuesService -->> ReportTable : new ReportTable()
+activate ReportTable
+ReportTable --> IssuesService : statistics : ReportTable
+deactivate ReportTable
+
+loop for each Report in reports
+    IssuesService -> ReportTable : add(report)
+    activate ReportTable
+    ReportTable --> IssuesService : void
+    deactivate ReportTable
+end
+
+IssuesService --> DetailController : statistics : ReportTable
+deactivate IssuesService
+
+DetailController --> RestController : : ReportTable
+deactivate DetailController
+
+RestController --> Browser : JSON (Tabelleninhalte)
+deactivate RestController
+deactivate Browser
+
+@enduml
