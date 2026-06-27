@@ -30,7 +30,11 @@ class EntityServiceITest {
     private static final int FIRST_ID = 1;
     private static final int UNUSED_ID = 2;
 
-    private static final Report REPORT = new Report("reportID", "reportOne", "origin");
+    private static final Report REPORT = new Mapper.ReportBuilder()
+            .withToolId("reportID")
+            .withToolName("reportOne")
+            .withOriginReportFile("origin")
+            .build();
     private static final IssueBuilder ISSUE_BUILDER = new IssueBuilder();
     private static final Issue ISSUE =
             ISSUE_BUILDER.setLineStart(FIRST_ID).setLineEnd(4).build();
@@ -82,7 +86,10 @@ class EntityServiceITest {
         assertThat(service.findAllReferences()).isEmpty();
 
         service.insert(REPORT);
-        service.insert(new Report("reportId2", "report2"));
+        service.insert(new Mapper.ReportBuilder()
+                .withToolId("reportId2")
+                .withToolName("report2")
+                .build());
         assertThat(service.findAllReferences()).containsExactlyInAnyOrder("origin", "-");
     }
 
