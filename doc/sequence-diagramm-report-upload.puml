@@ -33,46 +33,68 @@ hide circle
 hide footbox
 
 actor "Team Member" as User
-participant "Browser" as Browser
-participant "Spring REST Controller" as RestController
-participant "UploadController" as UploadController
-participant "DefaultIssuesService" as IssuesService
-participant "Report" as Report
-participant "Issue" as Issue
-participant "DefaultEntityService" as DefaultEntityService
-participant "Mapper" as Mapper
-participant "ReportEntity" as ReportEntity
-participant "IssueEntity" as IssueEntity
-participant "ReportRepository" as ReportRepository
-participant "IssueRepository" as IssueRepository
-database "Database" as DB
+participant ":Browser" as Browser
+participant ":Spring REST Controller" as RestController
+participant ":UploadController" as UploadController
+participant ":DefaultIssuesService" as IssuesService
+participant ":ParserRegistry" as Registry
+participant ":ParserDescriptor" as Descriptor
+participant ":IssueParser" as Parser
+participant ":Report" as Report
+participant ":Issue" as Issue
+participant ":DefaultEntityService" as DefaultEntityService
+participant ":Mapper" as Mapper
+participant ":ReportEntity" as ReportEntity
+participant ":IssueEntity" as IssueEntity
+participant ":ReportRepository" as ReportRepository
+participant ":IssueRepository" as IssueRepository
+database ":Database" as DB
 
 User -> Browser : upload
 Browser -> RestController : POST /upload
 activate RestController
 
-RestController -> UploadController : upload(file, tool, reference, redirectAttributes)
+RestController -> UploadController : upload(file, "pmd", "TestReport", redirectAttributes)
 activate UploadController
 
-UploadController --> UploadController : processUpload(file, tool, reference, actualReference)
+UploadController -> UploadController : processUpload(file, "pmd", "TestReport", "TestReport")
 activate UploadController
 
 alt File successfully parsed and contains data
 
-    UploadController -> IssuesService : parse(tool, actualReference, readerFactory)
+    UploadController -> IssuesService : parse("pmd", "TestReport", readerFactory)
     activate IssuesService
 
+    IssuesService -> Registry : get("pmd")
+    activate Registry
+    Registry --> IssuesService : descriptor
+    deactivate Registry
+
+    IssuesService -> Descriptor : createParser()
+    activate Descriptor
+
+    create Parser
+    Descriptor -->> Parser : new IssueParser()
+    Descriptor --> IssuesService : parser
+    deactivate Descriptor
+
+    IssuesService -> Parser : parse(readerFactory)
+    activate Parser
+
     create Report
-    IssuesService -->> Report : new Report()
+    Parser -->> Report : new Report()
     activate Report
 
     loop For each issue found by parser
         create Issue
-        Report -->> Issue : new Issue(message)
+        Parser -->> Issue : new Issue(message)
     end
 
-    Report --> IssuesService : report
-    deactivate Report
+    Parser --> IssuesService : report
+    deactivate Parser
+
+    IssuesService -> Report : setReference("TestReport")
+    Report --> IssuesService
 
     IssuesService --> UploadController : report
     deactivate IssuesService
@@ -92,7 +114,7 @@ alt File successfully parsed and contains data
     end
 
     create ReportEntity
-    Mapper -->> ReportEntity : new ReportEntity(toolId, toolName, originReportFile, issues)
+    Mapper -->> ReportEntity : new ReportEntity("pmd", "PMD", "TestReport", issues)
     activate ReportEntity
     ReportEntity --> Mapper : reportEntity
     deactivate ReportEntity
@@ -103,7 +125,7 @@ alt File successfully parsed and contains data
     DefaultEntityService -> ReportRepository : save(reportEntity)
     activate ReportRepository
 
-    ReportRepository -> DB : INSERT INTO report (origin_report_file, tool_id, tool_name, id)\nVALUES (?, ?, ?, ?)
+    ReportRepository -> DB : INSERT INTO report (origin_report_file, tool_id, tool_name, id)\nVALUES ('TestReport', 'pmd', 'PMD', 1)
     activate DB
     DB --> ReportRepository : reportEntity
     deactivate DB
@@ -115,7 +137,7 @@ alt File successfully parsed and contains data
         DefaultEntityService -> IssueRepository : save(issueEntity)
         activate IssueRepository
 
-        IssueRepository -> DB : INSERT INTO issues (message, report_id, id)\nVALUES (?, ?, ?)
+        IssueRepository -> DB : INSERT INTO issues (message, report_id, id)\nVALUES (message, 1, 1)
         activate DB
         DB --> IssueRepository : issueEntity
         deactivate DB
@@ -128,7 +150,7 @@ alt File successfully parsed and contains data
     activate Mapper
 
     loop For each issueEntity in reportEntity
-        Mapper --> Mapper : map(issueEntity)
+        Mapper -> Mapper : map(issueEntity)
     end
 
     Mapper --> DefaultEntityService : report
@@ -137,14 +159,14 @@ alt File successfully parsed and contains data
     DefaultEntityService --> IssuesService : report
     deactivate DefaultEntityService
 
-    IssuesService --> UploadController : report
+    IssuesService --> UploadController
     deactivate IssuesService
 
-    UploadController --> RestController : String("redirect:/details?tool=...&reference=...")
+    UploadController --> RestController : String("redirect:/details?tool=pmd&reference=TestReport")
 
-else ParseException / IllegalArgumentException
+else ParsingException / IllegalArgumentException
 
-    UploadController --> UploadController : handleUploadError(exception, tool, reference, actualReference, redirectAttributes)
+    UploadController -> UploadController : handleUploadError(exception, "pmd", "TestReport", "TestReport", redirectAttributes)
     activate UploadController
     UploadController --> UploadController : "redirect:/upload"
     deactivate UploadController
