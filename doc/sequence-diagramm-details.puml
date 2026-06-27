@@ -1,0 +1,161 @@
+@startuml
+skin rose
+skinparam sequence {
+  BackgroundColor #4AD386
+  BorderColor #a0a0a0
+  BackgroundColor<<Main>> gold
+  BorderColor black
+  ArrowColor black
+  FontName Arial Unicode MS
+  FontSize 20
+  LifeLineBorderColor black
+  LifeLineBackgroundColor AE396
+  ParticipantBackgroundColor f4f4f4
+  ParticipantBorderColor black
+}
+skinparam actor {
+  BackgroundColor #f4f4f4
+  BorderColor #a0a0a0
+  BackgroundColor<<Main>> gold
+  BorderColor black
+  ArrowColor black
+  FontName Arial Unicode MS
+  FontSize 20
+  LifeLineBorderColor black
+  LifeLineBackgroundColor AE396
+}
+skinparam classFontSize 24
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 20
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+
+actor "Teammitglied\n(User)" as User
+participant "Browser\n(details.js)" as Browser
+participant "Spring REST\nController" as RestController
+participant "AnalysisDashboard\nController" as DashboardController
+participant "IssuesDetail\nController" as IssuesDetailController
+participant "DefaultIssues\nService" as IssuesService
+participant "EntityService" as EntityService
+participant "Report\nRepository" as Repo
+participant "Mapper" as Mapper
+database "Database\n(PostgreSQL)" as DB
+
+== Phase 1: Aufruf der HTML-Seite ==
+
+User -> Browser : navigiert zu /details
+activate Browser
+
+Browser -> RestController : GET /details?tool=pmd&reference=...
+activate RestController
+
+RestController -> DashboardController : getDetails("pmd", "Initial-Test-Report")
+activate DashboardController
+
+DashboardController --> RestController : String("details")
+deactivate DashboardController
+
+RestController --> Browser : HTML Template (details.html) ausliefern
+deactivate RestController
+
+|||
+== Phase 2: Asynchrones Nachladen der Diagrammdaten (Ajax) ==
+|||
+
+Browser ->> RestController : AJAX GET /ajax/categories?tool=pmd&reference=...
+activate RestController
+
+RestController -> IssuesDetailController : getCategories("pmd", "Initial-Test-Report")
+activate IssuesDetailController
+
+IssuesDetailController -> IssuesService : createDistributionByCategory("pmd", "Initial-Test-Report")
+activate IssuesService
+
+IssuesService -> IssuesService : getPropertyDistribution("pmd", "Initial-Test-Report", Issue::getCategory)
+activate IssuesService
+
+IssuesService -> EntityService : selectReportByToolIdAndOriginReportFile("pmd", "Initial-Test-Report")
+activate EntityService
+
+EntityService -> Repo : findByToolIdAndOriginReportFile("pmd", "Initial-Test-Report")
+activate Repo
+
+Repo -> DB : SELECT re1_0.id, re1_0.origin_report_file, re1_0.tool_id...\nFROM report re1_0\nWHERE re1_0.tool_id=? AND re1_0.origin_report_file=?
+activate DB
+DB --> Repo : ResultSet (Report)
+deactivate DB
+
+create ReportEntity
+Repo --> ReportEntity : <<create>>\nnew ReportEntity(...)
+
+Repo -> DB : SELECT i1_0.report_id, i1_0.id, i1_0.category...\nFROM issues i1_0\nWHERE i1_0.report_id=?
+activate DB
+DB --> Repo : ResultSet (Issues)
+deactivate DB
+
+loop Für jeden Issue-Datensatz in ResultSet
+    create IssueEntity
+    Repo --> IssueEntity : <<create>>\nnew IssueEntity(...)
+end
+
+Repo --> EntityService : savedEntity (ReportEntity inkl. IssueEntities)
+deactivate Repo
+
+EntityService -> Mapper : map(savedEntity)
+activate Mapper
+
+Mapper -> ReportEntity : getIssues()
+activate ReportEntity
+ReportEntity --> Mapper : List<IssueEntity>
+deactivate ReportEntity
+
+loop Für jedes issueEntity in List<IssueEntity>
+
+    Mapper -> IssueEntity : getCategory()
+    activate IssueEntity
+    IssueEntity --> Mapper : category
+    deactivate IssueEntity
+
+    ' Builder komplett ignoriert! Mapper erschafft Issue direkt (Abstraktion laut Seite 9).
+    create Issue
+    Mapper --> Issue : <<create>>\nnew Issue(category)
+end
+
+' Builder komplett ignoriert! Mapper erschafft Report direkt.
+create Report
+Mapper --> Report : <<create>>\nnew Report()
+
+loop Für jedes issue in der Liste
+    Mapper -> Report : add(issue)
+    activate Report
+    Report --> Mapper : ok
+    deactivate Report
+end
+
+Mapper --> EntityService : mappedReport
+deactivate Mapper
+
+EntityService --> IssuesService : mappedReport
+deactivate EntityService
+
+create BarChartModel
+IssuesService --> BarChartModel : <<create>>\nnew BarChartModel(counts)
+activate BarChartModel
+BarChartModel --> IssuesService : barChartModel
+deactivate BarChartModel
+
+IssuesService --> IssuesDetailController : barChartModel
+deactivate IssuesService
+
+IssuesDetailController --> RestController : ResponseEntity.ok(barChartModel)
+deactivate IssuesDetailController
+
+RestController -->> Browser : JSON-Daten
+deactivate RestController
+
+Browser -> Browser : echarts.init(chartDom)
+Browser -> Browser : chart.setOption(getBarOption(data))
+User <-- Browser : sieht fertiges Balkendiagramm
+deactivate Browser
+
+@enduml

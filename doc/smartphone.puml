@@ -1,0 +1,76 @@
+@startuml
+left to right direction
+
+skinparam componentStyle uml2
+skinparam FontName Arial Black
+skinparam classFontName Arial
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 20
+skinparam classFontSize 24
+skinparam ArrowColor black
+
+skinparam node {
+  BorderColor #a0a0a0
+  BackgroundColor #f4f4f4
+  BackgroundColor<<Main>> gold
+  BorderColor black
+}
+
+skinparam artifact {
+  BackgroundColor #e4e4e4
+  BorderColor #a0a0a0
+  ArrowColor black
+  FontName Arial Unicode MS
+  FontSize 20
+  StereotypeFontSize 14
+}
+
+skinparam database {
+  BackgroundColor #e4e4e4
+  BorderColor black
+  FontName Arial Unicode MS
+  FontSize 20
+}
+
+' --- Client Seite (Smartphone) ---
+node ":Google Pixel (Android 16)" <<device>> as smartphone {
+    node ":Google Chrome Mobile 149.0" <<execution environment>> as browser {
+        artifact "ECharts.JS" <<artifact>> as echarts
+        artifact "jQuery" <<artifact>> as jquery
+        artifact "DataTables.JS" <<artifact>> as datatables
+        artifact "Bootstrap" <<artifact>> as bootstrap
+    }
+}
+
+' --- Server Seite (Docker Host) ---
+node ":Docker Host (Debian 13 'Trixie')" <<device>> as server {
+
+    node ":Docker Engine 26.1.0" <<execution environment>> as docker {
+
+        ' 1. Container: Die Spring Boot Applikation
+        node ":uhafner/analysis-dashboard:2026-SNAPSHOT" <<execution environment>> as app_container {
+            node ":Java LTS 21" <<execution environment>> as jre {
+                node ":Tomcat 11.0.18" <<execution environment>> as tomcat {
+                    artifact "analysis-dashboard-2026-SNAPSHOT.war" <<artifact>> as analysis_dashboard_war {
+                        artifact "spring-boot.jar" <<artifact>> as springboot
+                        artifact "analysis-model-14.0.0.jar" <<artifact>> as analysis_model
+                        artifact "Thymeleaf Templates" <<artifact>> as thymeleaf
+                    }
+                }
+            }
+        }
+
+        ' 2. Container: Die PostgreSQL Datenbank
+        node ":postgres:18.3-alpine3.23" <<execution environment>> as db_container {
+            node ":PostgreSQL 18.3" <<execution environment>> as postgres_env {
+                database "Dashboard DB Schema\n" as dbschema
+            }
+        }
+    }
+}
+
+' --- Kommunikationswege ---
+tomcat <-down--- browser : "  << HTTP auf Port 8080 >>"
+tomcat --up-> postgres_env : "  << JDBC auf Port 5432 >>"
+
+@enduml

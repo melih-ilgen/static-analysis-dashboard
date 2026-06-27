@@ -26,7 +26,7 @@ class DefaultEntityServiceTest {
     private static final String EXAMPLE_ORIGIN = "origin";
     private static final String EXAMPLE_REFERENCE = "1";
 
-    private static final Report REPORT = new Report();
+    private static final Report REPORT = new Mapper.ReportBuilder().build();
     private static final IssueBuilder ISSUE_BUILDER = new IssueBuilder();
     private static final Issue FIRST_ISSUE = ISSUE_BUILDER.setLineStart(1).build();
     private static final Issue SECOND_ISSUE = ISSUE_BUILDER.setLineStart(2).build();
