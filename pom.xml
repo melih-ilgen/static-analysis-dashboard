@@ -97,7 +97,7 @@
     <rewrite-static-analysis.version>2.30.1</rewrite-static-analysis.version>
     <rewrite-migrate-java.version>3.30.1</rewrite-migrate-java.version>
     <rewrite-recommendations.version>1.15.0</rewrite-recommendations.version>
-    <rewrite-spring.version>6.27.1</rewrite-spring.version>
+    <rewrite-spring.version>6.36.1</rewrite-spring.version>
     <rewrite-hibernate.version>2.19.0</rewrite-hibernate.version>
 
   </properties>
