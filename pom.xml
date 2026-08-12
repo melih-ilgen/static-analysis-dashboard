@@ -52,7 +52,7 @@
     <!-- Project Dependencies Configuration -->
     <codingstyle.library.version>6.6.0</codingstyle.library.version>
     <spotbugs.version>4.9.8</spotbugs.version>
-    <streamex.version>0.8.4</streamex.version>
+    <streamex.version>0.9.0</streamex.version>
     <commons-lang3.version>3.20.0</commons-lang3.version>
     <commons.io.version>2.21.0</commons.io.version>
 
