@@ -1,3 +1,5 @@
+> 🎓 **Academic Project Note:** This project was developed as part of the **Software Engineering II** course at Munich University of Applied Sciences (HM). It expands on the static analysis dashboard architecture with custom features, high test coverage, and strict sd&m layering.
+
 # Analysis-Dashboard
 
 Das Analysis-Dashboard ist eine Web-Anwendung, die Warnungen aus der statischen Analyse tabellarisch und grafisch darstellt.
