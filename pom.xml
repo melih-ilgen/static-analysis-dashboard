@@ -58,7 +58,7 @@
 
     <!-- Project Test Dependencies Configuration -->
     <junit-pioneer.version>2.3.0</junit-pioneer.version>
-    <archunit.version>1.4.1</archunit.version>
+    <archunit.version>1.5.0</archunit.version>
     <equalsverifier.version>4.4.1</equalsverifier.version>
     <json-unit-assertj.version>5.1.1</json-unit-assertj.version>
     <cucumber.version>7.34.3</cucumber.version>
